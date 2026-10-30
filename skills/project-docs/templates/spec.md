@@ -1,6 +1,7 @@
 # <capability-name>
 
-**Related:** [<feature or tech doc>](<link>), [ADR-NNNN](<link>)
+**Related:** [<feature or tech doc>](<link>)
+**Tests:** `<test file>`
 
 ## Purpose
 

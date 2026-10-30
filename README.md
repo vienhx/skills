@@ -4,7 +4,7 @@ Personal agent skills, one per folder under `skills/`.
 
 | Skill | What it does |
 | --- | --- |
-| [project-docs](skills/project-docs/SKILL.md) | Keeps a project's design facts (specs, ADRs, tech, flows) in one home each |
+| [project-docs](skills/project-docs/SKILL.md) | Keeps a project's docs (specs, feature flows with code maps, tech and current decisions) in one home each, so agents understand features without reading code deeply |
 
 ## Install
 
