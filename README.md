@@ -6,6 +6,7 @@ Personal agent skills, one per folder under `skills/`.
 | --- | --- |
 | [project-docs](skills/project-docs/SKILL.md) | Keeps a project's docs (specs, feature flows with code maps, tech and current decisions) in one home each, so agents understand features without reading code deeply |
 | [pr-review-address](skills/pr-review-address/SKILL.md) | Works through unresolved GitHub PR review threads: groups them by theme, plans each fix for approval, then applies, verifies and commits each group |
+| [orca-worktree-setup](skills/orca-worktree-setup/SKILL.md) | Sets up a repo for Orca worktrees: symlinks folders like openspec so edits survive closing a worktree, copies local files like .env and .claude, and checks for entries Orca would silently skip |
 
 ## Install
 
