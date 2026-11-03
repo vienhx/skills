@@ -5,18 +5,23 @@ Personal agent skills, one per folder under `skills/`.
 | Skill | What it does |
 | --- | --- |
 | [project-docs](skills/project-docs/SKILL.md) | Keeps a project's docs (specs, feature flows with code maps, tech and current decisions) in one home each, so agents understand features without reading code deeply |
+| [pr-review-address](skills/pr-review-address/SKILL.md) | Works through unresolved GitHub PR review threads: groups them by theme, plans each fix for approval, then applies, verifies and commits each group |
 
 ## Install
 
-Authoring machine — symlink so edits in this repo are live:
+Authoring machine: clone the repo, then symlink every skill so edits in this repo are live:
 
 ```sh
-ln -s ~/Projects/Common/skills/skills/project-docs ~/.claude/skills/project-docs
+git clone https://github.com/vienhx/skills.git
+cd skills
+./scripts/link.sh
 ```
 
-Other machines — install a copy with the GitHub CLI:
+The script links each `skills/<name>` to `~/.claude/skills/<name>` (override with `CLAUDE_SKILLS_DIR`). Rerun it after adding a skill. It never overwrites a real folder already at the destination.
+
+Other machines: install a copy with the GitHub CLI:
 
 ```sh
-gh skill install vienhx/skills project-docs --agent claude-code --scope user
+gh skill install vienhx/skills <skill-name> --agent claude-code --scope user
 gh skill update --all   # pull later changes
 ```
