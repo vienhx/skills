@@ -20,3 +20,19 @@ Other machines — install a copy with the GitHub CLI:
 gh skill install vienhx/skills project-docs --agent claude-code --scope user
 gh skill update --all   # pull later changes
 ```
+
+## Global CLAUDE.md
+
+`claude/CLAUDE.md` holds my global Claude Code rules (loaded in every project).
+
+Authoring machine — symlink so edits in this repo are live:
+
+```sh
+ln -s ~/Projects/Common/skills/claude/CLAUDE.md ~/.claude/CLAUDE.md
+```
+
+Other machines — copy it:
+
+```sh
+gh api repos/vienhx/skills/contents/claude/CLAUDE.md -H "Accept: application/vnd.github.raw" > ~/.claude/CLAUDE.md
+```
