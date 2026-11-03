@@ -13,6 +13,8 @@ Configure a repo so every new Orca worktree starts with the right local files:
 
 Copied files are deleted with the worktree. Anything you want to keep after closing a worktree must be shared.
 
+Claude Code asks for confirmation before editing a file through a shared symlink ("outside working directory via a symlink"), because the real path sits in the main checkout. Skills can't turn that prompt off. Listing each shared folder's main-checkout path in `permissions.additionalDirectories` of `.claude/settings.local.json` does, and copying `.claude` gives every new worktree the same setting.
+
 ## Orca rules that cause silent skips
 
 Orca only logs a warning when it skips an entry, so check these first when something is missing:
@@ -58,7 +60,19 @@ worktree:
 CLAUDE.md
 ```
 
-### 3. Check and fix ignore rules
+`.claude/settings.local.json` in the main checkout: add each shared folder's absolute main-checkout path to `permissions.additionalDirectories`. Merge into the file if it exists and keep other keys. The checker's `--fix` in step 3 does this for you.
+
+```json
+{
+  "permissions": {
+    "additionalDirectories": ["/abs/path/to/repo/openspec"]
+  }
+}
+```
+
+If `.claude` is tracked by git, list `.claude/settings.local.json` in `.worktreeinclude` instead of `.claude`.
+
+### 3. Check and fix ignore rules and permissions
 
 Run the bundled checker against the repo:
 
@@ -66,9 +80,9 @@ Run the bundled checker against the repo:
 ~/.claude/skills/orca-worktree-setup/scripts/check.sh <repo-dir>
 ```
 
-It reports every entry Orca would skip: patterns, paths that aren't directories, shared folders also listed for copying, and paths not ignored by their bare name. `missing` means the path doesn't exist yet. That's fine for `.env`, which Orca copies once it exists.
+It reports every entry Orca would skip: patterns, paths that aren't directories, shared folders also listed for copying, and paths not ignored by their bare name. `missing` means the path doesn't exist yet. That's fine for `.env`, which Orca copies once it exists. Lines tagged `perm` cover Claude Code: a shared folder missing from `additionalDirectories`, or a settings file that `.worktreeinclude` doesn't copy.
 
-When `.git/info/exclude` is the right place for the missing ignore rules, add them with `--fix`. If a path is tracked by git, it can't be shared or copied. Tell the user instead of changing anything.
+When `.git/info/exclude` is the right place for the missing ignore rules, add them with `--fix`. It also adds missing shared folders to `.claude/settings.local.json`. If a path is tracked by git, it can't be shared or copied. Tell the user instead of changing anything.
 
 ```sh
 ~/.claude/skills/orca-worktree-setup/scripts/check.sh --fix <repo-dir>
@@ -84,10 +98,11 @@ The Orca app must be running. Use `orca repo list` to confirm the repo is regist
 orca worktree create --repo path:<repo-dir> --name orca-setup-test --setup skip --json
 W=<worktree path from the output>
 ls -la "$W"                                   # shared folders show as symlinks; copied paths present
+jq .permissions.additionalDirectories "$W/.claude/settings.local.json"  # shared folders listed
 echo test > "$W/<shared>/zz-orca-setup-test"  # write through the symlink
 orca worktree rm --worktree path:"$W" --delete-branch
 cat <repo-dir>/<shared>/zz-orca-setup-test     # still there after removal
 rm <repo-dir>/<shared>/zz-orca-setup-test
 ```
 
-Report what was shared, what was copied, and anything skipped with the reason. Never commit in the target repo unless the user chose to commit the setup files.
+Report what was shared, what was copied, and anything skipped with the reason. Worktrees created before the permission was added still have the old `.claude` copy: tell the user to recreate them or add the same `additionalDirectories` entry to each one's `.claude/settings.local.json`. Never commit in the target repo unless the user chose to commit the setup files.

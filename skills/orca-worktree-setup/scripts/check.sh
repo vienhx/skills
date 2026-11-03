@@ -3,8 +3,13 @@
 # orca.yaml sharedDirectories entry must be a literal path that git ignores by
 # its bare name, or Orca silently skips it.
 #
+# Shared folders must also be listed in permissions.additionalDirectories of
+# .claude/settings.local.json, or Claude Code asks before every edit through
+# the symlink because the real path is outside the worktree.
+#
 # Usage: check.sh [--fix] [repo-dir]
 #   --fix  append missing ignore rules to the repo's local .git/info/exclude
+#          and add missing shared folders to .claude/settings.local.json
 set -euo pipefail
 
 fix=0
@@ -12,7 +17,7 @@ repo="."
 for arg in "$@"; do
   case "$arg" in
     --fix) fix=1 ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) repo="$arg" ;;
   esac
 done
@@ -21,9 +26,13 @@ cd "$repo"
 git rev-parse --show-toplevel >/dev/null
 cd "$(git rev-parse --show-toplevel)"
 exclude="$(git rev-parse --git-path info/exclude)"
+# Main checkout, even when run from a worktree; symlinks resolve to its folders.
+main_root="$(cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" && pwd -P)"
+settings=".claude/settings.local.json"
 
 problems=0
 shared=""
+shared_list=""
 
 # Same check Orca runs: git check-ignore on the bare path, no trailing slash.
 is_ignored() {
@@ -94,6 +103,8 @@ if [ -f orca.yaml ]; then
     [ -n "$line" ] || continue
     entry="$(normalize "$line")"
     shared="$shared|$entry|"
+    shared_list="$shared_list$entry
+"
     check_path "$entry" dir "shared "
   done <<<"$entries"
 else
@@ -122,6 +133,47 @@ if [ -f .worktreeinclude ]; then
   done <.worktreeinclude
 else
   echo "info    no .worktreeinclude (nothing is copied)"
+fi
+
+# Each shared folder needs a Claude Code permission, and the settings file must
+# be copied into new worktrees so they inherit it.
+if [ -n "$shared_list" ]; then
+  if ! command -v jq >/dev/null; then
+    echo "error   jq is required to check $settings"
+    problems=$((problems + 1))
+  else
+    if [ -f "$settings" ] && ! jq -e . "$settings" >/dev/null 2>&1; then
+      echo "error   perm    $settings is not valid JSON"
+      problems=$((problems + 1))
+    else
+      while IFS= read -r entry; do
+        [ -n "$entry" ] || continue
+        dir="$main_root/$entry"
+        if [ -f "$settings" ] && jq -e --arg d "$dir" \
+          '(.permissions.additionalDirectories // []) | index($d)' "$settings" >/dev/null; then
+          echo "ok      perm    $dir"
+          continue
+        fi
+        if [ "$fix" -eq 1 ]; then
+          mkdir -p .claude
+          [ -f "$settings" ] || echo '{}' >"$settings"
+          tmp="$(mktemp)"
+          jq --arg d "$dir" \
+            '.permissions.additionalDirectories = ((.permissions.additionalDirectories // []) + [$d])' \
+            "$settings" >"$tmp" && mv "$tmp" "$settings"
+          echo "fixed   perm    $dir added to $settings"
+          continue
+        fi
+        echo "error   perm    $dir missing from additionalDirectories in $settings"
+        problems=$((problems + 1))
+      done <<<"$shared_list"
+    fi
+  fi
+  # Copying .claude or the settings file itself both carry the permission.
+  if [ -f "$settings" ] && ! grep -qxE '[[:space:]]*(\./)?\.claude(/|/settings\.local\.json)?[[:space:]]*' .worktreeinclude 2>/dev/null; then
+    echo "error   perm    $settings is not copied; add .claude (or $settings if .claude is tracked) to .worktreeinclude"
+    problems=$((problems + 1))
+  fi
 fi
 
 if [ "$problems" -gt 0 ]; then
