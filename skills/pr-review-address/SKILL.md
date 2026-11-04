@@ -1,18 +1,18 @@
 ---
 name: pr-review-address
-description: Use this skill whenever the user wants to address, fix, resolve, or work through GitHub PR review comments — even if they just say "fix the PR comments", "handle the feedback", "clear the review threads", or "what did the reviewer say?". Fetches unresolved GitHub PR review threads, groups them by theme, shows a fix plan per thread for approval, then applies each approved group, keeps the OpenSpec change or specs in sync with behaviour changes, verifies, and commits it. An audit log enables resuming after a context reset.
+description: Use this skill whenever the user wants to address, fix, resolve, reply to, or work through GitHub PR review comments — even if they just say "fix the PR comments", "handle the feedback", "clear the review threads", "reply to the reviewer", or "what did the reviewer say?". Fetches review threads the user has not yet answered, groups them by theme, checks each comment's validity against the code and recommends fix / won't fix / answer in one table, takes the user's decisions in a single batch (per group or per thread), applies and commits each fix group, keeps the OpenSpec change or specs in sync, then drafts replies for every thread and posts them on confirmation. An audit log enables resuming after a context reset.
 argument-hint: "[pr-number]"
 ---
 
 # PR Review Address
 
-Fetch unresolved review threads, group them by theme, then for each group:
+Fetch the review threads the user still owes an answer on, group them by theme, assess each one, then:
 
 ```
-Show plan per thread → user approves each → Apply whole group → Verify → Commit
+Review table (validity + recommendation) → user decides in one batch → Apply/verify/commit per group → Draft replies table → Post on confirmation
 ```
 
-When the repo uses OpenSpec, each thread's plan also says which spec artifacts the fix makes stale, and they are updated with the code so specs never lag behind review fixes.
+When the repo uses OpenSpec, each fix also says which spec artifacts it makes stale, and they are updated with the code so specs never lag behind review fixes.
 
 The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth for resume. The folder is gitignored through `.git/info/exclude`, so it can never be committed, and it sits inside the worktree, so it is deleted when the worktree is removed.
 
@@ -24,8 +24,11 @@ The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth fo
 2. **PR:** use `$ARGUMENTS`, else `gh pr view --json number`. If none, stop and tell the user.
 3. **PR state:** `gh pr view {pr} --json state,headRefName`. If not `OPEN`, stop. If `headRefName` ≠ `git rev-parse --abbrev-ref HEAD`, stop and ask the user to check out the PR branch.
 4. **Working tree:** if `git status --porcelain` shows changes, warn and ask `continue / stop` — pre-existing edits could leak into group commits. Skip this check when resuming a group in `APPLYING` (those changes are expected).
-5. **Resume:** if the audit log exists, show each group's commit message + status and ask `Resume? (yes / restart)`:
-   - **yes** — re-run Phase 1 fetch; if threads exist that aren't in the log, list them and ask whether to add them as a new group. Then continue each group not `DONE`/`SKIPPED` by status: `PENDING`/`APPROVING` → Phase 4 from the first thread still `PENDING`; `APPLYING` → Phase 5, first `git diff` to see which approved threads are already applied and only apply the rest.
+5. **Resume:** if the audit log exists, show its `Status`, each group's commit message + status, and ask `Resume? (yes / restart)`:
+   - **yes** — re-run the Phase 1 fetch; if threads exist that aren't in the log, list them and ask whether to add them as a new group (assessed as in Phase 2). Then continue by log status:
+     - `REVIEW` → Phase 3 (re-show the tables; decisions already recorded stay).
+     - `APPLYING` → Phase 4 for each group not `DONE`/`SKIPPED`/`NO CHANGES`; for a group in `APPLYING`, first `git diff` to see which threads are already applied and only apply the rest.
+     - `REPLIES` → Phase 5 for threads whose `Posted` is `no`.
    - **restart** — delete the audit log, go to Phase 1.
 6. **OpenSpec:** skip when resuming (the log header already records it) or when there is no `openspec/` folder (record `none`). Otherwise run `openspec list --json` and pick the active change whose name matches the branch, ignoring case (e.g. branch `PROJ-123` → change `proj-123-...`). If exactly one matches, confirm it with the user. If none or several match, ask: `{listed change} / main specs / none`. `main specs` edits `openspec/specs/` in place, skipping the change-and-archive flow, so only use it when the user picks it.
 
@@ -33,7 +36,7 @@ The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth fo
 
 ## Phase 1: Fetch Threads
 
-Get `owner`/`repo` from `gh repo view --json owner,name`, then:
+Get `owner`/`repo` from `gh repo view --json owner,name` and the user's login from `gh api user --jq .login`, then:
 
 ```bash
 gh api graphql --paginate -F owner=... -F repo=... -F number=... -f query='
@@ -52,21 +55,31 @@ query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
 }'
 ```
 
-Keep threads with `isResolved: false`. Use `line`, falling back to `originalLine`. Outdated threads (`isOutdated: true`) are kept but marked `(outdated)` — the code moved, the concern may still apply. If none, report "No unresolved review threads found." and stop.
+Keep a thread when **both** hold:
+- `isResolved: false`
+- its last comment's author is not the user — if the user replied last, the thread waits on the reviewer. A reviewer reply after the user's brings it back.
 
-Read every comment in a thread — later replies often narrow or change the request.
+Count the threads dropped by the second rule as "awaiting reviewer". Use `line`, falling back to `originalLine`. Outdated threads (`isOutdated: true`) are kept but marked `(outdated)` — the code moved, the concern may still apply. If nothing is kept, report "No review threads need your answer ({n} awaiting reviewer)." and stop.
+
+Read every comment in a thread — later replies (including the user's earlier ones) often narrow or change the request.
 
 ---
 
-## Phase 2: Group & Write Audit Log
+## Phase 2: Group, Assess & Write Audit Log
 
-Find natural clusters: shared root cause, tightly-coupled file/package, shared concern, or same mechanical cleanup. Aim for the **fewest groups that each make a coherent, reviewable commit**.
+**Group.** Find natural clusters by scope or feature: shared root cause, tightly-coupled file/package, shared concern, or same mechanical cleanup. Aim for the **fewest groups that each make a coherent, reviewable commit**.
 
-- Pure questions (no implied code change) go in a **questions group**, handled last, no commit.
+- Pure questions (no implied code change) go in a **questions group** `Q`, listed last, no commit.
 - Order: correctness/safety → behavior → structure → cosmetic/doc → questions.
 - Per code group, draft a commit message: imperative, first letter uppercase, describes what changes and why (e.g. `Guard against nil feed entries in sync handler`).
-- Per thread, read the relevant code and draft a **plan**: 1–3 lines saying what to change, where, and why. For questions, draft a **suggested response** instead.
-- Per code thread, unless OpenSpec is `none`, read the linked artifacts and draft a **spec** line:
+
+**Assess each thread** by reading the relevant code, not just the diff hunk:
+- **Validity** — `valid`, `partly valid`, `not valid`, or `question`, with a one-line reason grounded in the code (e.g. "`entries[0]` read before length check", "name matches package convention"). Be honest: a comment that is technically right but not worth the churn is still `valid`.
+- **Recommendation** — `fix`, `won't fix`, or `answer` (questions), with:
+  - `fix` → a **plan**: 1–3 lines saying what to change, where, and why.
+  - `won't fix` → the **reason** to give the reviewer.
+  - `answer` → the **answer**.
+- **Spec** (fix threads, unless OpenSpec is `none`) — read the linked artifacts and decide:
   - `none` — refactors, naming, style, tests only. Most threads land here.
   - A requirement or scenario to add, change or remove, when the fix changes observable behaviour: in the change's delta spec `openspec/changes/{change}/specs/{capability}/spec.md`, or in `openspec/specs/{capability}/spec.md` for `main specs`.
   - A `design.md` or `tasks.md` edit, when the fix reverses a recorded decision or adds or removes work (change mode only).
@@ -75,8 +88,9 @@ Write `.pr-review/pr-{pr}.md` (create the folder if needed):
 
 ```markdown
 # PR #{pr} Review — {branch}
-Status: IN PROGRESS
+Status: REVIEW
 OpenSpec: {change name | main specs | none}
+Awaiting reviewer: {n}
 Last updated: {ISO timestamp}
 
 ## Groups
@@ -96,58 +110,73 @@ Why grouped: {reason}
 - Conversation:
   - @{author}: "{body}"
   - @{author}: "{reply}"
-- Plan: {plan}            (questions: "Suggested response: ...")
-- Spec: {none | file: what changes}   (omit when OpenSpec is none)
+- Validity: {valid | partly valid | not valid | question} — {reason}
+- Recommendation: {fix | won't fix | answer} — {plan | reason | answer}
+- Spec: {none | file: what changes}   (omit when OpenSpec is none or not a fix)
 - Decision: PENDING
+- Reply: PENDING
+- Posted: no
 ```
 
-Statuses — group: `PENDING → APPROVING → APPLYING → DONE sha={sha}` or `SKIPPED`; thread: `PENDING → APPROVED | CUSTOM ({guidance}) | SKIPPED`.
+Statuses —
+- log: `REVIEW → APPLYING → REPLIES → COMPLETE`
+- group: `PENDING → APPLYING → DONE sha={sha}`, or `SKIPPED` (every thread skipped), or `NO CHANGES` (no thread decided fix, e.g. all won't fix / questions)
+- thread decision: `PENDING → FIX | CUSTOM ({guidance}) | WONTFIX | ANSWER | SKIP`
+- thread posted: `no | yes | yes+resolved | not posted`
 
 ---
 
-## Phase 3: Overview (PAUSE)
+## Phase 3: Review Table & Decisions (PAUSE)
 
-Print each group: `=== GROUP {n}: "{commit message}" ({k} threads) ===`, the why-grouped line, and per thread `{path}:{line}` + a one-line summary of the comment. Then **wait**:
+Show everything at once as markdown tables — never one thread at a time.
+
+First a summary table:
+
+```markdown
+| Group | Commit message | Threads | Fix | Won't fix | Answer |
+|---|---|---|---|---|---|
+| 1 | Guard nil feed entries | 3 | 1 | 1 | 1 |
+```
+
+Then one table per group, headed `### Group {n}: {commit message} ({k} threads)` with the why-grouped line in italics:
+
+```markdown
+| # | File | Reviewer | Comment | Validity | Reason | Recommend | Plan / Reason |
+|---|---|---|---|---|---|---|---|
+| 1.1 | sync.go:42 | @bob | nil deref if feed empty | valid | `entries[0]` read before length check | **fix** | Add length guard before indexing |
+| 1.2 | sync.go:88 | @bob | rename `fe` to `feedEntry` | not valid | `fe` matches package convention | **won't fix** | Keep for consistency |
+```
+
+- Truncate comments to ~80 chars and summarise multi-comment threads in one line; the full text is in the audit log.
+- Put `(outdated)` after the file and `spec: {file — change}` at the end of the Plan cell when they apply.
+- Escape `|` inside cells.
+
+Then **wait**:
 
 ```
 Audit log: .pr-review/pr-{pr}.md
-{total} unresolved threads across {n} group(s).
-  • "proceed"   — work through all groups in order
-  • "skip {n}"  — skip group n
-  • "only {n}"  — work only group n (others stay PENDING for a later run)
-  • "regroup"   — propose a different grouping (rewrites the log)
+{total} threads need your answer across {n} group(s); {m} awaiting reviewer (hidden).
+Decide in one reply — group or thread level, mix freely; anything not mentioned keeps my recommendation:
+  • "accept"               — take every recommendation
+  • "fix 1,3"              — fix every thread in groups 1 and 3
+  • "wontfix 2"            — won't fix every thread in group 2
+  • "skip 4"               — no change and no reply for group 4
+  • "1.2 fix" / "1.3 skip" — override one thread
+  • "2.1: use a mutex"     — fix thread 2.1 with your guidance
+  • "regroup"              — propose a different grouping (rewrites the log)
 ```
+
+Apply the reply: thread-level overrides beat group-level ones, which beat the recommendation. A `fix` on a thread with no plan (e.g. was `won't fix`) needs a plan — draft one. Guidance updates the plan and spec line and marks `CUSTOM ({guidance})`. If any part of the reply is ambiguous, ask about just that part. Otherwise echo the final decisions as a compact table (`# | Decision | Plan / Reason`), write them to the log, set `Status: APPLYING`, and go straight to Phase 4 — no second confirmation.
 
 ---
 
-## Phase 4: Approve Threads (per group)
+## Phase 4: Apply, Verify, Commit (per group)
 
-Set group status `APPROVING`. Present one thread at a time and **wait between threads**:
+For each group in order: if no thread is `FIX`/`CUSTOM`, set it `NO CHANGES` (or `SKIPPED` if every thread is `SKIP`) and move on. Otherwise set it `APPLYING`.
 
-```
-[Group {n} · Thread {i}/{k}] {path}:{line} {(outdated)?}
-@{author}: "{comment}"   (+ replies)
-Plan: {plan}
-Spec: {spec}
-→ approve / skip / approve all / [your guidance]
-```
-
-- `approve` — mark `APPROVED`
-- `skip` — mark `SKIPPED`
-- `approve all` — approve this and the remaining threads in the group
-- other text — update the plan and spec line with the guidance, mark `CUSTOM ({guidance})`; no re-confirmation needed unless the guidance is ambiguous
-
-Write each decision to the audit log immediately. If every thread is skipped, set the group `SKIPPED` and move on. Otherwise go straight to Phase 5 — no separate planning step.
-
----
-
-## Phase 5: Apply, Verify, Commit (per group)
-
-Set group status `APPLYING`.
-
-1. **Apply** every approved/custom thread's plan and spec line. Read each file before editing, change only what the plan covers, and follow custom guidance over the default. If two threads need conflicting edits, stop and ask. Write spec edits in the artifact's existing style (`SHALL` requirements with `WHEN`/`THEN` scenarios in specs).
+1. **Apply** every `FIX`/`CUSTOM` thread's plan and spec line. Read each file before editing, change only what the plan covers, and follow custom guidance over the default. If two threads need conflicting edits, stop and ask. Write spec edits in the artifact's existing style (`SHALL` requirements with `WHEN`/`THEN` scenarios in specs).
 2. **Verify** — run the project's build/typecheck and the tests for touched packages (e.g. `go build ./... && go test ./pkg/...`). If the group edited spec artifacts, also run `openspec validate {change} --strict` (or `openspec validate --specs --strict` for `main specs`). On failure, fix it if the cause is clearly in this group's edits; otherwise stop and show the error.
-3. **Commit** — adjust the commit message if skips/guidance changed the scope, then:
+3. **Commit** — adjust the commit message if decisions changed the scope, then:
    ```bash
    git add {only files modified in this group, including spec artifacts git tracks}
    git commit -m "{branch}: {Message}"
@@ -157,14 +186,51 @@ Set group status `APPLYING`.
 
 **The user can safely clear context after a commit** — re-running the skill resumes from the audit log.
 
+When every group is finished, set `Status: REPLIES`.
+
 ---
 
-## Questions Group (last)
+## Phase 5: Draft & Post Replies (PAUSE)
 
-No code changes, no commit. Show each question with its suggested response, then set the row to `DONE (manual responses needed)`. If an answer shows a spec artifact is wrong, note it for the summary instead of editing it.
+Draft a reply for every thread not `SKIP`, based on its decision and what actually happened:
+- `FIX` / `CUSTOM` → `Fixed in {short_sha}: {what changed, one line}.` Mention a spec update if there was one.
+- `WONTFIX` → a short, polite reason grounded in the code or project convention; offer a follow-up if relevant.
+- `ANSWER` → the answer.
+
+Keep replies short, plain and specific — no filler or praise. Write them to the log, then show one table:
+
+```markdown
+| # | File | Reviewer | Decision | Draft reply |
+|---|---|---|---|---|
+| 1.1 | sync.go:42 | @bob | fixed `abc123` | Fixed in abc123: added length guard before indexing. |
+| 1.2 | sync.go:88 | @bob | won't fix | `fe` follows the existing convention in this package, so I'll keep it consistent. |
+```
+
+Then **wait**:
+
+```
+  • "1.2: {new text or instruction}" — edit replies (several per message is fine)
+  • "post all" / "post 1.1,2"         — post replies
+  • "post+resolve all" / "post+resolve 1.1" — post and resolve those threads
+  • "don't post"                      — keep drafts in the log only
+```
+
+Post each reply, then mark it in the log immediately:
+
+```bash
+gh api graphql -F threadId={id} -F body=@reply.txt -f query='
+mutation($threadId: ID!, $body: String!) {
+  addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $threadId, body: $body}) { comment { url } }
+}'
+# only for post+resolve:
+gh api graphql -F threadId={id} -f query='
+mutation($threadId: ID!) { resolveReviewThread(input: {threadId: $threadId}) { thread { isResolved } } }'
+```
+
+Write each body to a scratch file first so quotes and newlines survive. Never resolve a thread unless the user said `post+resolve` for it. Before posting replies that cite a commit, check `git status -sb`; if the branch is ahead of its remote, warn that the sha isn't pushed yet and ask `push first / post anyway` — do not push without that answer.
 
 ---
 
 ## Phase 6: Summary
 
-Set audit log `Status: COMPLETE`. Output: commits (sha + message), spec artifacts updated (and whether they were committed or only saved), specs flagged by questions, skipped threads, questions to answer manually on GitHub (file:line, author, comment, draft response), and the audit log path. Do not push or post replies unless the user asks.
+Set audit log `Status: COMPLETE`. Output: commits (sha + message), spec artifacts updated (and whether they were committed or only saved), specs flagged by answers, threads won't fix / skipped, replies posted (and resolved) vs. still drafts, the awaiting-reviewer count, and the audit log path. Do not push unless the user asks.
