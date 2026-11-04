@@ -13,6 +13,8 @@ Configure a repo so every new Orca worktree starts with the right local files:
 
 Copied files are deleted with the worktree. Anything you want to keep after closing a worktree must be shared.
 
+Per-worktree scratch folders, such as `.pr-review` from the pr-review-address skill, are only gitignored. Don't list them in either file, so each worktree starts without them and loses them when it closes.
+
 Claude Code asks for confirmation before editing a file through a shared symlink ("outside working directory via a symlink"), because the real path sits in the main checkout. Skills can't turn that prompt off. Listing each shared folder's main-checkout path in `permissions.additionalDirectories` of `.claude/settings.local.json` does, and copying `.claude` gives every new worktree the same setting.
 
 ## Orca rules that cause silent skips

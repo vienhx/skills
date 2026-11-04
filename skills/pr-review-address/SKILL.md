@@ -12,16 +12,17 @@ Fetch unresolved review threads, group them by theme, then for each group:
 Show plan per thread → user approves each → Apply whole group → Verify → Commit
 ```
 
-The audit log `.git/pr-review/pr-{pr}.md` is the source of truth for resume. It lives in `.git/` so it can never be committed.
+The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth for resume. The folder is gitignored through `.git/info/exclude`, so it can never be committed, and it sits inside the worktree, so it is deleted when the worktree is removed.
 
 ---
 
 ## Phase 0: Preflight & Resume
 
-1. **PR:** use `$ARGUMENTS`, else `gh pr view --json number`. If none, stop and tell the user.
-2. **PR state:** `gh pr view {pr} --json state,headRefName`. If not `OPEN`, stop. If `headRefName` ≠ `git rev-parse --abbrev-ref HEAD`, stop and ask the user to check out the PR branch.
-3. **Working tree:** if `git status --porcelain` shows changes, warn and ask `continue / stop` — pre-existing edits could leak into group commits. Skip this check when resuming a group in `APPLYING` (those changes are expected).
-4. **Resume:** if the audit log exists, show each group's commit message + status and ask `Resume? (yes / restart)`:
+1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .pr-review` fails, append `.pr-review/` to `$(git rev-parse --git-path info/exclude)`. Every worktree shares that file, so this runs once per repo.
+2. **PR:** use `$ARGUMENTS`, else `gh pr view --json number`. If none, stop and tell the user.
+3. **PR state:** `gh pr view {pr} --json state,headRefName`. If not `OPEN`, stop. If `headRefName` ≠ `git rev-parse --abbrev-ref HEAD`, stop and ask the user to check out the PR branch.
+4. **Working tree:** if `git status --porcelain` shows changes, warn and ask `continue / stop` — pre-existing edits could leak into group commits. Skip this check when resuming a group in `APPLYING` (those changes are expected).
+5. **Resume:** if the audit log exists, show each group's commit message + status and ask `Resume? (yes / restart)`:
    - **yes** — re-run Phase 1 fetch; if threads exist that aren't in the log, list them and ask whether to add them as a new group. Then continue each group not `DONE`/`SKIPPED` by status: `PENDING`/`APPROVING` → Phase 4 from the first thread still `PENDING`; `APPLYING` → Phase 5, first `git diff` to see which approved threads are already applied and only apply the rest.
    - **restart** — delete the audit log, go to Phase 1.
 
@@ -63,7 +64,7 @@ Find natural clusters: shared root cause, tightly-coupled file/package, shared c
 - Per code group, draft a commit message: imperative, first letter uppercase, describes what changes and why (e.g. `Guard against nil feed entries in sync handler`).
 - Per thread, read the relevant code and draft a **plan**: 1–3 lines saying what to change, where, and why. For questions, draft a **suggested response** instead.
 
-Write `.git/pr-review/pr-{pr}.md` (create the dir if needed):
+Write `.pr-review/pr-{pr}.md` (create the folder if needed):
 
 ```markdown
 # PR #{pr} Review — {branch}
@@ -100,7 +101,7 @@ Statuses — group: `PENDING → APPROVING → APPLYING → DONE sha={sha}` or `
 Print each group: `=== GROUP {n}: "{commit message}" ({k} threads) ===`, the why-grouped line, and per thread `{path}:{line}` + a one-line summary of the comment. Then **wait**:
 
 ```
-Audit log: .git/pr-review/pr-{pr}.md
+Audit log: .pr-review/pr-{pr}.md
 {total} unresolved threads across {n} group(s).
   • "proceed"   — work through all groups in order
   • "skip {n}"  — skip group n
