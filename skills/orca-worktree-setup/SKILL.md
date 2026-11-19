@@ -22,7 +22,7 @@ Claude Code asks for confirmation before editing a file through a shared symlink
 Orca only logs a warning when it skips an entry, so check these first when something is missing:
 
 1. **Literal paths only.** In `.worktreeinclude`, lines containing `*` or `?`, or starting with `!`, are skipped. Write `.claude`, not `.claude/**`. Claude Code's own worktrees accept the same literal paths.
-2. **Must be gitignored by the bare name.** Orca runs `git check-ignore` on the path as written, such as `openspec`, with no trailing slash. A `.gitignore` rule like `openspec/**` matches the files inside but not the folder itself, so Orca skips it. Add `openspec/` (folder) or the exact file name to `.git/info/exclude`.
+2. **Must be gitignored by the bare name.** Orca runs `git check-ignore` on the path as written, such as `openspec`, with no trailing slash. A `.gitignore` rule like `openspec/**` matches the files inside but not the folder itself, so Orca skips it. Add the exact name to `.git/info/exclude`. For a shared folder, write `openspec` with no trailing slash: in worktrees it is a symlink, which a folder-only rule like `openspec/` doesn't match, so `git status` shows it as untracked.
 3. **`sharedDirectories` entries must be existing directories.** Files can't be shared, and a missing folder is skipped.
 4. **Don't list a shared folder in `.worktreeinclude` too.** Keep each path in one list only.
 

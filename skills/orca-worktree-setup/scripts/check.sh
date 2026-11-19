@@ -39,6 +39,24 @@ is_ignored() {
   git check-ignore -q -- "$1"
 }
 
+# In worktrees a shared folder is a symlink, which a trailing-slash rule such
+# as "openspec/" doesn't match. Check it as a symlink in a scratch work tree.
+is_ignored_as_link() {
+  local tmp git_dir rc=0
+  tmp="$(mktemp -d)"
+  git_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+  [ -f .gitignore ] && cp .gitignore "$tmp/"
+  mkdir -p "$tmp/$(dirname "$1")"
+  ln -s "$main_root/$1" "$tmp/$1"
+  (cd "$tmp" && git --git-dir="$git_dir" --work-tree="$tmp" check-ignore -q -- "$1") || rc=1
+  rm -rf "$tmp"
+  return "$rc"
+}
+
+ignored_for() {
+  is_ignored "$1" && { [ "$2" != dir ] || is_ignored_as_link "$1"; }
+}
+
 add_exclude() {
   local rule="$1"
   if grep -qxF -- "$rule" "$exclude" 2>/dev/null; then
@@ -61,7 +79,7 @@ check_path() {
     problems=$((problems + 1))
     return
   fi
-  if is_ignored "$path"; then
+  if ignored_for "$path" "$kind"; then
     echo "ok      $label $path"
     return
   fi
@@ -72,13 +90,18 @@ check_path() {
     return
   fi
   if [ "$fix" -eq 1 ]; then
-    if [ -d "$path" ]; then add_exclude "$path/"; else add_exclude "$path"; fi
-    if is_ignored "$path"; then
+    # Shared folders get no trailing slash so the worktree symlink matches too.
+    if [ -d "$path" ] && [ "$kind" != dir ]; then add_exclude "$path/"; else add_exclude "$path"; fi
+    if ignored_for "$path" "$kind"; then
       echo "fixed   $label $path"
       return
     fi
   fi
-  echo "error   $label $path is not gitignored by its bare name"
+  if [ "$kind" = dir ] && is_ignored "$path"; then
+    echo "error   $label $path is ignored as a folder but not as the worktree symlink; drop the trailing slash"
+  else
+    echo "error   $label $path is not gitignored by its bare name"
+  fi
   problems=$((problems + 1))
 }
 
