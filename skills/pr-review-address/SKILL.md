@@ -1,6 +1,6 @@
 ---
 name: pr-review-address
-description: Use this skill whenever the user wants to address, fix, resolve, reply to, or work through GitHub PR review comments — even if they just say "fix the PR comments", "handle the feedback", "clear the review threads", "reply to the reviewer", or "what did the reviewer say?". Fetches review threads the user has not yet answered, groups them by theme, checks each comment's validity against the code and recommends fix / won't fix / answer in one table, takes the user's decisions in a single batch (per group or per thread), applies and commits each fix group, keeps the OpenSpec change or specs in sync, then drafts replies for every thread and posts them on confirmation. An audit log enables resuming after a context reset.
+description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Assesses the unanswered threads in one table, takes the user's decisions in one batch, commits each fix group (keeping OpenSpec in sync), then drafts and posts replies. Resumable from an audit log.
 argument-hint: "[pr-number]"
 ---
 
@@ -20,7 +20,7 @@ The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth fo
 
 ## Phase 0: Preflight & Resume
 
-1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .pr-review` fails, append `.pr-review/` to `$(git rev-parse --git-path info/exclude)`. Every worktree shares that file, so this runs once per repo.
+1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .pr-review` fails, append `.pr-review` to `$(git rev-parse --git-path info/exclude)`, with no trailing slash so the rule matches before the folder exists. Every worktree shares that file, so this runs once per repo.
 2. **PR:** use `$ARGUMENTS`, else `gh pr view --json number`. If none, stop and tell the user.
 3. **PR state:** `gh pr view {pr} --json state,headRefName`. If not `OPEN`, stop. If `headRefName` ≠ `git rev-parse --abbrev-ref HEAD`, stop and ask the user to check out the PR branch.
 4. **Working tree:** if `git status --porcelain` shows changes, warn and ask `continue / stop` — pre-existing edits could leak into group commits. Skip this check when resuming a group in `APPLYING` (those changes are expected).
