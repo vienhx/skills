@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run cli.ts with Deno, allowing only the Atlassian host, the three credential
+# variables and, when --out is given, writes to that file's folder.
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+env_file="$HOME/.config/atlassian/.env"
+
+site="${ATLASSIAN_SITE:-}"
+if [ -z "$site" ] && [ -f "$env_file" ]; then
+  # Read only this one line; the file is never sourced.
+  site="$(sed -n -E 's/^[[:space:]]*(export[[:space:]]+)?ATLASSIAN_SITE[[:space:]]*=[[:space:]]*//p' "$env_file" | tail -n 1)"
+  site="${site%\"}"; site="${site#\"}"; site="${site%\'}"; site="${site#\'}"
+fi
+if [ -z "$site" ]; then
+  echo "ATLASSIAN_SITE is not set. Create $env_file (chmod 600) with ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN." >&2
+  exit 1
+fi
+host="$(printf '%s' "$site" | sed -E 's#^[a-zA-Z]+://##; s#[/:].*$##')"
+
+if [ "${1:-}" = "host" ]; then
+  echo "$host"
+  exit 0
+fi
+
+perms=(--no-prompt --no-config
+  --allow-env=ATLASSIAN_SITE,ATLASSIAN_EMAIL,ATLASSIAN_API_TOKEN
+  "--allow-net=$host")
+# Pass the file only when it exists; Deno merely warns about a missing one.
+# Variables already set in the environment win over the file.
+[ -f "$env_file" ] && perms+=("--env-file=$env_file")
+
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  if [ "${args[$i]}" = "--out" ] && [ $((i + 1)) -lt ${#args[@]} ]; then
+    perms+=("--allow-write=$(dirname "${args[$((i + 1))]}")")
+  fi
+done
+
+exec deno run "${perms[@]}" "$script_dir/cli.ts" "$@"
