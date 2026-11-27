@@ -8,6 +8,17 @@
 - When exploring or diagnosing, don't investigate silently: share each major discovery briefly as you find it, and check in with me before starting a long chain of commands.
 - After code changes, verify compilation/typecheck and run spec validation before reporting completion. Skip tests only when explicitly asked.
 
+## Subagents
+- Delegate self-contained work to a subagent when it would otherwise fill the main session with output I don't need to see: broad searches, reading many files, running tests or builds and summarizing them, web research, mechanical edits across many files. Keep the main session for decisions, planning and talking with me.
+- Skip delegation for work that takes one or two tool calls, or that needs the full conversation context. Use a `fork` for that kind of work, since a fork inherits the context.
+- Pick the cheapest model that does the task reliably:
+  - Claude `haiku`: lookups, file/keyword search, summarizing logs or test output.
+  - Claude `sonnet` (default): multi-step investigation, implementation, reviewing a diff.
+  - Claude `opus`: planning, architecture, hard debugging, or work where a mistake is costly.
+  - Codex (`codex exec -m <model> -s read-only -o <file> "<prompt>"`): a second opinion from a different model, such as a review or an alternative diagnosis, or heavy work to keep off the Claude budget. Use `gpt-6-luna` for easy tasks, `gpt-6.2-sol` for everyday coding and `gpt-6.2-astra` for complex work. Use `-s workspace-write` only for edits I've approved.
+- Give every subagent, Claude or Codex, a self-contained prompt with the goal, relevant paths, the rules that apply, and the expected output. Ask for a concise result, not raw dumps.
+- Subagents follow the same rules, so no side-effecting changes before I've approved the plan. I only see what you relay, so pass on the findings that matter.
+
 ## Coding Discipline
 - Surgical changes: touch only what the task needs. Don't reformat, reword comments, or refactor adjacent code; match the existing style. Mention unrelated dead code or issues instead of fixing them.
 - Clean up only your own mess: remove imports/vars/functions your change made unused; leave pre-existing dead code alone.
