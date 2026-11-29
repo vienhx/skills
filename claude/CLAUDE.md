@@ -15,7 +15,7 @@
   - Claude `haiku`: lookups, file/keyword search, summarizing logs or test output.
   - Claude `sonnet` (default): multi-step investigation, implementation, reviewing a diff.
   - Claude `opus`: planning, architecture, hard debugging, or work where a mistake is costly.
-  - Codex (`codex exec -m <model> -s read-only -o <file> "<prompt>"`): a second opinion from a different model, such as a review or an alternative diagnosis, or heavy work to keep off the Claude budget. Use `gpt-6-luna` for easy tasks, `gpt-6.2-sol` for everyday coding and `gpt-6.2-astra` for complex work. Use `-s workspace-write` only for edits I've approved.
+  - Codex (`codex exec -m <model> -s read-only -o <file> "<prompt>" < /dev/null`; without the redirect it waits forever on an open stdin, e.g. in a background shell): a second opinion from a different model, such as a review or an alternative diagnosis, or heavy work to keep off the Claude budget. Use `gpt-6-luna` for easy tasks, `gpt-6.2-sol` for everyday coding and `gpt-6.2-astra` for complex work. Use `-s workspace-write` only for edits I've approved.
 - Give every subagent, Claude or Codex, a self-contained prompt with the goal, relevant paths, the rules that apply, and the expected output. Ask for a concise result, not raw dumps.
 - Subagents follow the same rules, so no side-effecting changes before I've approved the plan. I only see what you relay, so pass on the findings that matter.
 
