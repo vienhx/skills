@@ -29,16 +29,6 @@
 - Every changed line should trace back to the request or the task being applied.
 - Code comments must be short and meaningful on their own: explain the why/what in plain terms. Never reference external docs (TDD, Confluence, Jira tickets, OpenSpec, section numbers like §3.3) in comments or identifiers.
 
-## Go Code
-- At package level, prefer grouping all `const` and `var` declarations into a single parenthesized block, with a blank line between domains. Inside functions, don't group them; declare each one on its own.
-- Exception: enum types are declared separately, each followed by its own `const` block.
-
-## Go Tests
-- Prefer table-driven tests (a `tests := []struct{...}` slice run with `t.Run`) for multiple cases of the same behavior. A single-case test can stay a plain test.
-- Do not call `t.Parallel()` inside subtests; only the top-level test is parallel.
-- Every top-level Go test must call `t.Parallel()` as its first statement (the `paralleltest` lint). Exception: tests using `t.Setenv`/`t.Chdir` or mutating package-level state can't be parallel — leave them serial (the linter skips `t.Setenv`), otherwise add `//nolint:paralleltest // <reason>`.
-- Never convert integers via `rune()`/narrowing casts to build strings (gosec G115); use `strconv`.
-
 ## Reporting & Artifacts
 - Whenever a task calls for a written document (report, handoff, exploration notes, plan, etc.), ask me which format I want before writing it, and suggest one. Options: HTML artifact (visual: diagrams, flow charts, tables), Claude Doc (text to keep, edit or pass on), or a summary in this session only. Exception: OpenSpec work stays in OpenSpec files.
 - Validate content destined for artifacts or OpenSpec proposals (spec validation, typecheck) before declaring done.
