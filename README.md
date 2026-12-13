@@ -8,6 +8,7 @@ Personal agent skills, one per folder under `skills/`.
 | [pr-review-address](skills/pr-review-address/SKILL.md) | Works through GitHub PR review threads you haven't answered yet: groups them by theme, assesses validity and recommends fix / won't fix in one table, takes your decisions in one batch, applies and commits each group, then drafts and posts replies |
 | [orca-worktree-setup](skills/orca-worktree-setup/SKILL.md) | Sets up a repo for Orca worktrees: symlinks folders like openspec so edits survive closing a worktree, copies local files like .env and .claude, and checks for entries Orca would silently skip |
 | [openspec-build](skills/openspec-build/SKILL.md) | Runs a full OpenSpec feature build - explore, propose, review, apply, review - with a gate for you at each step and the right model per step. Reviews run on Codex, or an Opus subagent when Codex is missing. Resumable across `/clear`; never commits |
+| [openspec-ship](skills/openspec-ship/SKILL.md) | Ships a finished OpenSpec change: archives it, splits the work into focused commits, rebases onto the latest default branch, then pushes and opens a PR, with a gate for you before committing and before the PR. Never merges |
 | [atlassian](skills/atlassian/SKILL.md) | Typed Jira and Confluence REST client and read-only CLI on Deno for bulk reads, exports and scripted page updates; full payloads go to files, only summaries to the agent. Needs Deno and `~/.config/atlassian/.env` (see the skill's setup) |
 
 ## Install

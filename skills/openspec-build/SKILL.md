@@ -86,7 +86,7 @@ Run the **Review loop** with target `code`. The fixer is the apply agent: `SendM
 ## Phase 6: Finish
 
 1. Run `openspec validate "<change>"` and the project's build/typecheck if the apply agent did not just run them after the last fix.
-2. Set `Phase: DONE`. Print a summary: what changed (files, task progress), review rounds and their outcome, findings that were skipped, and anything still open. Stop there.
+2. Set `Phase: DONE`. Print a summary: what changed (files, task progress), review rounds and their outcome, findings that were skipped, and anything still open. Suggest `/openspec-ship <change>` to archive, commit and open a PR. Stop there.
 
 ---
 
