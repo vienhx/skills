@@ -11,6 +11,7 @@ Personal agent skills, one per folder under `skills/`.
 | [guideline-go](skills/guideline-go/SKILL.md) | Loads Go code and test conventions into context and takes no action; openspec-build loads it for changes that touch Go, so the apply agent and the reviewers work from the same rules |
 | [openspec-ship](skills/openspec-ship/SKILL.md) | Ships a finished OpenSpec change: archives it, splits the work into focused commits, rebases onto the latest default branch, then pushes and opens a PR, with a gate for you before committing and before the PR. Never merges |
 | [atlassian](skills/atlassian/SKILL.md) | Typed Jira and Confluence REST client and read-only CLI on Deno for bulk reads, exports and scripted page updates; full payloads go to files, only summaries to the agent. Needs Deno and `~/.config/atlassian/.env` (see the skill's setup) |
+| [jira-ticket](skills/jira-ticket/SKILL.md) | Rules for writing Jira tickets (Background and Acceptance Criteria, assigned to me); loaded only when a ticket is created. Install on work machines |
 
 ## Install
 
