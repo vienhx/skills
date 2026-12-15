@@ -1,6 +1,6 @@
 ---
 name: openspec-ship
-description: Ship a finished OpenSpec change - archive it, split the work into several focused commits, rebase onto the latest default branch, then push and open a GitHub pull request - with a gate for the user before committing and before the PR. Picks up where a previous run stopped. Use when the user types /openspec-ship or asks to archive, commit and open a PR for an OpenSpec change in one go. Never merges or force-pushes without asking.
+description: "Ship a finished OpenSpec change: archive it, commit, rebase onto the default branch, push and open a GitHub PR, with user gates before committing and before the PR. Resumable. Use when the user types /openspec-ship or asks to archive, commit and open a PR for an OpenSpec change in one go."
 argument-hint: "[change-name]"
 ---
 

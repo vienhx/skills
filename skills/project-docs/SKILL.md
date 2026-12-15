@@ -1,6 +1,6 @@
 ---
 name: project-docs
-description: Set up and review a project's docs so agents understand how each feature works without reading code deeply - specs for behaviour, feature docs for end-to-end flow and code locations, tech docs for structure and current decisions, all current-state only. Use when the user asks to set up docs for a project (init), build full docs for an existing codebase or migrate its existing docs into this structure (bootstrap), record a decision or finished change (record), add, reorder or remove waitlist items (waitlist), or review and clean up the docs (tidy). Also use before planning or finishing any change in a project that has docs/RULES.md, whatever tool drives the change (OpenSpec, superpowers, plain chat).
+description: Set up and maintain a project's docs (specs, feature docs, tech docs; current state only) so agents understand features without reading code deeply. Use when the user asks to set up docs (init), build or migrate full docs for an existing codebase (bootstrap), record a decision or finished change (record), manage waitlist items (waitlist), or review and clean up the docs (tidy). Also use before planning or finishing any change in a project that has docs/RULES.md.
 ---
 
 # Project Docs

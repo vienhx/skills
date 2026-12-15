@@ -1,6 +1,6 @@
 ---
 name: pr-review-address
-description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Assesses the unanswered threads in one table, takes the user's decisions in one batch, commits each fix group (keeping OpenSpec in sync), then drafts and posts replies. Resumable from an audit log.
+description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Resumable from an audit log.
 argument-hint: "[pr-number]"
 ---
 

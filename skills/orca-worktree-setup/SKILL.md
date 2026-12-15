@@ -1,6 +1,6 @@
 ---
 name: orca-worktree-setup
-description: Set up a repo so Orca worktrees get the local files they need. Gitignored folders such as openspec are symlinked so edits survive closing the worktree, and secrets and agent config such as .env, .claude and CLAUDE.md are copied. Use when the user wants to configure Orca worktrees, .worktreeinclude, orca.yaml sharedDirectories, or asks why a file is missing from a new worktree or why openspec changes were lost after closing one.
+description: "Set up a repo so new Orca worktrees get their local files: shared folders such as openspec symlinked, files such as .env, .claude and CLAUDE.md copied. Use when configuring Orca worktrees, .worktreeinclude or orca.yaml sharedDirectories, or when a file is missing from a new worktree or openspec changes were lost after closing one."
 argument-hint: "[repo-dir]"
 ---
 

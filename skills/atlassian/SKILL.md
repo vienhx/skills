@@ -1,6 +1,6 @@
 ---
 name: atlassian
-description: Typed Jira and Confluence REST client plus a read-only CLI, run with Deno. Use for bulk or repeated Jira and Confluence work - searching or exporting many issues, reading or exporting pages, scripted page updates - so full payloads go to files and only summaries reach the context. For a single small read or write (one ticket, one comment), use the Atlassian MCP instead.
+description: Typed Jira and Confluence REST client plus a read-only CLI on Deno. Use for bulk or repeated Jira and Confluence work (searching or exporting many issues, reading or exporting pages, scripted page updates) so payloads go to files, not context. For one small read or write, use the Atlassian MCP instead.
 ---
 
 # Atlassian
