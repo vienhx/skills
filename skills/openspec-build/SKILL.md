@@ -19,6 +19,8 @@ Each gate in this skill is the user's approval for the phase after it. Do not as
 
 The state file `.openspec-build/<change>.md` at the repo root is the source of truth for resume. Review prompts and findings live next to it in `.openspec-build/<change>/`. Prompt templates are in [prompts.md](prompts.md), and the Codex runner is [codex-review.sh](codex-review.sh), both next to this file.
 
+**Guidelines:** language conventions live in skills named `guideline-<lang>` (for example `guideline-go`), installed at `~/.claude/skills/guideline-<lang>/SKILL.md`. They only load rules into context. The change's guidelines are the installed `guideline-<lang>` skills for the languages it touches, recorded in the state file. Whoever writes or reviews the change works with them loaded: the main session for propose and proposal fixes (invoke them again after a `/clear`), the apply agent through its prompt, and the reviewer by reading the files.
+
 ---
 
 ## Phase 0: Preflight & Resume
@@ -26,7 +28,7 @@ The state file `.openspec-build/<change>.md` at the repo root is the source of t
 1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .openspec-build` fails, append `.openspec-build` to `$(git rev-parse --git-path info/exclude)`.
 2. **OpenSpec root:** run `openspec list --json`. If `root` is `null`, stop and tell the user this project has no OpenSpec root. Never run `openspec init` yourself.
 3. **Reviewer:** if `command -v codex` succeeds, the reviewer is `codex`, otherwise it is `claude` (an Opus subagent). Tell the user which one in one line.
-4. **Resume:** if `$ARGUMENTS` names a change with a state file, or exactly one state file exists and no argument was given, show its `Phase` and ask `Resume? (yes / restart)`. `yes` jumps to the recorded phase. `restart` deletes the state file and the change's `.openspec-build/<change>/` folder (not the OpenSpec change itself) and starts at Phase 1. If `$ARGUMENTS` names an existing OpenSpec change with no state file, ask whether to start at the proposal review (Phase 2, step 3) or at apply (Phase 4), then create the state file with an empty Decisions section.
+4. **Resume:** if `$ARGUMENTS` names a change with a state file, or exactly one state file exists and no argument was given, show its `Phase` and ask `Resume? (yes / restart)`. `yes` jumps to the recorded phase. `restart` deletes the state file and the change's `.openspec-build/<change>/` folder (not the OpenSpec change itself) and starts at Phase 1. If `$ARGUMENTS` names an existing OpenSpec change with no state file, ask whether to start at the proposal review (Phase 2, step 3) or at apply (Phase 4), then create the state file with an empty Decisions section and the change's guidelines.
 
 ## State file
 
@@ -39,6 +41,7 @@ Reviewer: codex | claude
 Codex model: gpt-6.2-sol
 Apply model: sonnet | opus
 Apply agent: <agent id, or none>
+Guidelines: <guideline-go, ... | none>
 
 ## Decisions
 <scope, out of scope, each decision from explore with its reason>
@@ -53,12 +56,12 @@ Apply agent: <agent id, or none>
 
 1. Invoke the `openspec-explore` skill with the idea from `$ARGUMENTS` and follow it. The user answers questions here directly.
 2. When the user says the scope is clear, or nothing is left to ask, summarize: scope, out of scope, and each decision with its reason. Propose a kebab-case change name.
-3. **Gate:** ask `Scope confirmed? (yes / adjust)` with the change name. On `yes`, write the state file with `Phase: PROPOSE` and the decisions.
+3. **Gate:** ask `Scope confirmed? (yes / adjust)` with the change name. On `yes`, write the state file with `Phase: PROPOSE`, the decisions, and the change's guidelines (list them in the summary).
 4. **Checkpoint A:** if explore read many files or ran long, suggest `/clear` then `/openspec-build <change>`, since propose can start from the decisions. Otherwise ask `continue / clear`, defaulting to continue.
 
 ## Phase 2: Propose (main session)
 
-1. Invoke the `openspec-propose` skill for the confirmed change name, giving it the decisions from the state file as the description. On a resume after `/clear`, read the state file first.
+1. Invoke each skill in `Guidelines`, then the `openspec-propose` skill for the confirmed change name, giving it the decisions from the state file as the description. On a resume after `/clear`, read the state file first.
 2. Run `openspec validate "<change>"` and fix any errors it reports.
 3. Set `Phase: PROPOSAL_REVIEW` and run the **Review loop** with target `proposal`. The fixer is the main session, which edits the artifacts directly (with the `openspec-update-change` skill when a fix changes more than one artifact).
 

@@ -10,6 +10,7 @@ Fill the `<placeholders>` before sending. Every subagent prompt ends with the Re
 Implement the OpenSpec change "<change>" in <repo root>.
 
 Follow the openspec-apply-change skill (invoke it with the change name) until every task is done.
+Before coding, invoke these guideline skills; their rules apply to every change you make: <Guidelines from the state file, or omit this line when none>
 The user has approved this change's proposal, so implement directly: do not stop to propose a plan.
 Decisions from exploration, for context:
 <Decisions section from the state file>
@@ -30,6 +31,8 @@ Used for code-review fixes when the original apply agent can no longer be reache
 
 ```
 You are fixing review findings on the OpenSpec change "<change>" in <repo root>. The implementation is already in the working tree (see `git status` and `git diff HEAD`). The change artifacts are in <change dir>.
+
+Before fixing, invoke these guideline skills; their rules apply to every fix: <Guidelines from the state file, or omit this line when none>
 
 Fix exactly these findings, nothing else:
 <accepted findings: #, location, issue, the fix the user chose>
@@ -54,7 +57,7 @@ The same prompt goes to Codex and to the Claude reviewer.
 ```
 You are reviewing <target description> for the OpenSpec change "<change>" in <repo root>. Read-only: do not edit any file.
 
-Rules the work must follow: read ~/.claude/CLAUDE.md (global) and every CLAUDE.md and AGENTS.md in the repo, if present. Treat violations of them as findings.
+Rules the work must follow: read ~/.claude/CLAUDE.md (global) and every CLAUDE.md and AGENTS.md in the repo, if present<, plus these guideline files: ~/.claude/skills/<guideline>/SKILL.md for each of Guidelines; omit when none>. Treat violations of them as findings.
 
 What to read:
 <target = proposal>  The change artifacts in <change dir> (proposal, design, specs, tasks), and the code they touch.
