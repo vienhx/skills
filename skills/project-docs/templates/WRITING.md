@@ -19,7 +19,7 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 
 ## Feature docs
 
-- One per feature, user-facing or not (background jobs and integrations count): its entry points, flow, state changes, failures and code locations. Skip it only when the spec's Purpose and a row in a tech doc's Code map still pass the test under Writing for agents; anything with several steps, state changes, async work or recovery needs a feature doc.
+- One per feature, user-facing or not (background jobs and integrations count): its entry points, flow, state changes, failures and code locations. Skip it only when the spec's Purpose and a row in a tech doc's Code map still pass the feature test in [RULES.md](RULES.md); anything with several steps, state changes, async work or recovery needs a feature doc.
 - Fill every section of the template. Write "None" only when a section is confirmed not to apply. When a fact is unverified, write "Unknown" and name what needs checking. Never infer a guarantee from a symbol name or an existing description alone.
 - Entry points give each trigger, who can use it (role, permission, flag or config) and its input.
 - Each flow is a `### <flow>` of numbered steps ending in an **Outcome** line. A step names the component that acts, by stable symbol, what it hands on and the state it changes. For async work the Outcome states the immediate result (accepted, queued), the eventual result, retry behaviour and what happens when retries are exhausted; never claim a delivery the system does not guarantee.
@@ -48,7 +48,7 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 - When an idea is dropped, delete it from `ideas/`.
 - When an open question is resolved, remove it from [overview.md](overview.md) and record the answer in its home.
 - When adding a doc or spec, add it to the index in [README.md](README.md) (a feature doc: to the Features table in [overview.md](overview.md)) and to the **Context** line of every waitlist item file that needs it.
-- When deleting or moving a doc, spec, idea or waitlist file, or a code path that docs name, search `docs/` and the specs for it and update the index, the Features table, every link, code path and **Context** line, in the same commit. Point them at the new home, or remove them when nothing replaces it.
+- When deleting or moving a doc, spec, idea or waitlist file, or a code path that docs name, search `docs/`, the specs, `CLAUDE.md` and `AGENTS.md` for it and update the index, the Features table, every link, code path and **Context** line, in the same commit. Point them at the new home, or remove them when nothing replaces it.
 
 ## Writing for agents
 
@@ -62,7 +62,7 @@ Agents read whole files, so every byte is read many times. Aim for the least tot
 - Put check commands ("How to check") at the end of a doc.
 - No section that only points to another doc; link from the sentence that needs it.
 - Name sections in a Context line when only part of a doc is needed.
-- Test: from a feature doc and its direct links, an agent can explain the trigger, inputs, main flow, state changes, outcomes, dependencies, constraints, failures and code locations without searching the code. Check it by explaining a feature from the docs alone, then comparing that explanation with the code.
+- Check the feature test in [RULES.md](RULES.md) by explaining a feature from the docs alone, then comparing that explanation with the code.
 
 ## Waitlist
 

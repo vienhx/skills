@@ -5,28 +5,18 @@ description: Set up and review a project's docs so agents understand how each fe
 
 # Project Docs
 
-Every design fact has exactly one authoritative home:
+Every design fact has exactly one authoritative home, and docs hold the current state only (git keeps the history). The home of each kind of fact and the reading rules are in [templates/RULES.md](templates/RULES.md); how to write each kind of doc and keep it current is in [templates/WRITING.md](templates/WRITING.md). Read both before any workflow.
 
-| Fact | Home |
-| --- | --- |
-| Behaviour (what the system must do, testable) | Specs: `openspec/specs/<capability>/spec.md`, or `docs/specs/<capability>.md` without OpenSpec |
-| How it is built and why: structure, code map, conventions, decisions in force | `docs/tech/<topic>.md` |
-| How a feature works end to end: entry points, flow, failures, code locations | `docs/features/<feature>.md` |
-| Design not built yet | `docs/ideas/<area>.md` (the first record of an idea), or an open change (once work starts, with its decisions) |
-| Product, glossary, feature list, open questions | `docs/overview.md` |
+Each project holds its own copies, so any agent can follow them without this skill:
+- `docs/RULES.md`: the short core every agent loads each session.
+- `docs/WRITING.md`: read before changing docs.
 
-Docs hold the current state only; git keeps the history. Tech docs hold only the decisions in force in the built code: a decision on unbuilt work stays in its change's artifacts (design, plan) until its code lands. A changed decision replaces its row in a tech doc's Decisions table.
-
-Each project holds its own rules, so any agent can follow them without this skill:
-- `docs/RULES.md`, from [templates/RULES.md](templates/RULES.md): the short core every agent loads each session (how to read, where facts live).
-- `docs/WRITING.md`, from [templates/WRITING.md](templates/WRITING.md): how to write and keep docs current, read before changing docs.
-
-Each project edits its copies for its own spec location, folders and service docs, and those copies win over this skill. This skill sets them up and reviews them.
+Each project edits its copies for its own spec location, folders and service docs, and those copies win over this skill and its templates. This skill sets them up and reviews them.
 
 ## Doc layout
 
 ```
-openspec/specs/<capability>/spec.md   behaviour, one spec per capability
+openspec/specs/<capability>/spec.md   behaviour, one spec per capability (docs/specs/<capability>.md without OpenSpec)
 docs/
   README.md      index: doc -> what it covers -> code
   RULES.md       reading rules, always loaded
@@ -39,16 +29,9 @@ docs/
   ideas/*.md     first record of an idea not built yet; removed once built
 ```
 
-A project may add folders of its own (for example `economy/` for content numbers). The index in `docs/README.md` and the Features table in `docs/overview.md` are the contract: every feature doc is listed in the Features table, every other doc and spec in the index, each with what it covers and the directories it owns (as deep as needed to tell entries apart; a file path or stable symbol only when entries share a directory).
+A project may add folders of its own (for example `economy/` for content numbers). The index in `docs/README.md` and the Features table in `docs/overview.md` are the contract: every feature doc is in the Features table, every other doc and spec in the index, each with what it covers and the directories it owns.
 
-**What goes where**
-- An observable behaviour or domain rule -> a spec requirement with WHEN/THEN scenarios ([templates/spec.md](templates/spec.md)). One spec per capability, named after it, with a Tests line.
-- How a feature works (user-facing, background job or integration) -> `features/<feature>.md` from [templates/feature.md](templates/feature.md): entry points, flows with outcomes, state and dependencies, constraints (summarised and linked), failures, what to know before changing it, implementation map. [references/feature-example.md](references/feature-example.md) shows the level of detail. Skip the feature doc only when the spec's Purpose and a tech doc Code map row still let an agent explain the feature in full; anything with several steps, state changes, async work or recovery needs one.
-- Structure, code map, data model, interfaces and events, runtime and configuration, conventions, build and deployment, and the choices behind them -> `tech/<topic>.md` from [templates/tech.md](templates/tech.md). A choice that spans services goes in `tech/architecture.md`.
-- Anything not built yet -> `ideas/<area>.md` as its first record, or an open change once work starts; decisions on it live in the change's artifacts. When it ships it moves into specs, feature and tech docs; a dropped idea is deleted.
-- Other docs may summarise a fact in a line and link to its home; exact rules, values and contracts stay in the home.
-
-**Writing for agents.** Follow the "Writing for agents" rules in [templates/WRITING.md](templates/WRITING.md). The aim: from a feature doc and its direct links, an agent can explain the trigger, inputs, main flow, state changes, outcomes, dependencies, constraints, failures and code locations without searching the code.
+Templates: [spec.md](templates/spec.md), [feature.md](templates/feature.md) (level of detail: [references/feature-example.md](references/feature-example.md)), [tech.md](templates/tech.md), [waitlist-item.md](templates/waitlist-item.md).
 
 ## Workflows
 
@@ -93,15 +76,9 @@ Use when the user asks to build or rebuild the docs from what the project alread
 
 Use whenever a design decision is made or changed (in discussion, during implementation, after testing), and when finishing a change from any tool.
 
-1. Find each fact's home from the index and the Features table. Create a spec or doc from its template only when no home fits, and add it to the index (a feature doc: to the Features table).
-2. Behaviour: with OpenSpec, write it as a delta spec in the change; archiving merges it. Without OpenSpec, edit the spec in place.
-3. Decision: while its code is unbuilt, write it in the change's artifacts (design, plan), not in a tech doc. When the code lands, add or replace its row in the affected tech doc's Decisions table in the same commit (why, and what was rejected). Never keep the old choice alongside.
-4. Everything else: update the home doc in place; replace the old rule, don't append history. Update the one-line summaries that link to it, and the code map and implementation map when code moved.
-5. A shipped change moves what it built from `ideas/` into specs, feature and tech docs, and removes it from the idea doc (deleting it once empty). Update the Features table in `overview.md` when the change is user-visible or structural.
-6. Resolved open question: remove it from `overview.md` and write the answer into its home.
-7. Finished waitlist item: remove its row from `waitlist.md` and delete `waitlist/<id>.md`.
-8. Deleted or moved file or code path: search `docs/`, `openspec/specs/`, `CLAUDE.md` and `AGENTS.md` for its path, then update the index, the Features table, every link, code path and Context line that names it. Point them at the new home, or remove them when nothing replaces it.
-9. Commit doc updates in the same commit as the code they describe. OpenSpec: archive with `openspec archive <change>` so delta specs merge.
+1. Find each fact's home from the index and the Features table. Create a spec or doc from its template only when no home fits.
+2. Apply the "Keeping docs current" rules in the project's `docs/WRITING.md`: delta specs or in-place spec edits, decisions entering tech docs only with their code, in-place updates, ideas moving into docs when shipped, resolved open questions, finished waitlist items, and moved or deleted paths.
+3. Commit doc updates in the same commit as the code they describe.
 
 ### waitlist: manage the backlog
 
@@ -122,7 +99,7 @@ Use when the user asks to review, clean up or restructure the docs, or to cut th
    - **History:** "replaced", "was", "moved from", removed items, done checkboxes, dated logs or rewrite notes. Git keeps them.
    - **Repeated:** a fact restated in full outside its home (a one-line linked summary is fine), a requirement restated in a feature or tech doc, a README that restates RULES, one-line sections that only point elsewhere.
    - **Misplaced:** build or toolchain facts in specs, normative SHALL/MUST outside specs, built decisions that live only in chat or change artifacts, decisions on unbuilt work in tech docs, domain terms defined outside the glossary.
-   - **Gaps:** a feature where an agent cannot explain the trigger, inputs, main flow, state changes, outcomes, dependencies, constraints, failures and code locations from its feature doc and direct links (explain it from the docs alone, then compare with the code); a feature doc missing a template section or leaving it empty instead of "None"; every "Unknown" left in the docs (verify it against the code and replace it, or raise it as an open question); async flows whose Outcome claims more than the system guarantees; specs without a Tests line; tech docs without a code map; a capability with no feature doc and no Code map row, or one with only a Code map row that has several steps, state changes or async work; exact code paths outside implementation and code maps; Code columns too coarse to tell entries apart.
+   - **Gaps:** a feature that fails the feature test in `RULES.md` (explain it from the docs alone, then compare with the code); a feature doc missing a template section or leaving it empty instead of "None"; every "Unknown" left in the docs (verify it against the code and replace it, or raise it as an open question); async flows whose Outcome claims more than the system guarantees; specs without a Tests line; tech docs without a code map; a capability with no feature doc and no Code map row, or one with only a Code map row that has several steps, state changes or async work; exact code paths outside implementation and code maps; Code columns too coarse to tell entries apart.
    - **Over budget:** docs over about 8 KB, or docs that tasks mostly read for one part. Propose splits along what a task needs together, and say which Context lines would change.
 3. Present the findings and a commit plan; change nothing before the user approves. Raise reversals of recorded decisions as questions, not fixes.
 4. Apply: fix stale, repeated and misplaced facts first (one commit), then gaps and splits (one commit). A split updates every link and its label, every Context line, the index in `docs/README.md`, the Features table in `docs/overview.md` and `RULES.md` where it names files.

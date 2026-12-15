@@ -1,6 +1,6 @@
 # Bootstrap: build or migrate full docs for an existing project
 
-Goal: every design fact the project relies on has one home (spec, feature doc or tech doc), the homes describe what the code does today, an agent can understand each feature from its docs without searching the code, and the old sources are retired.
+Goal: every design fact the project relies on has one home (spec, feature doc or tech doc), the homes describe what the code does today, every feature passes the feature test in `RULES.md`, and the old sources are retired.
 
 The same steps migrate a project whose docs use another layout (for example ADRs, a long single rules file, or analysis notes): its existing docs are sources like any other.
 
@@ -60,7 +60,7 @@ waitlist.md           only items the user asks for (planned-but-unbuilt work is
 - Every source fact is either in exactly one home, deliberately dropped (and said so), or raised as an open question.
 - Every spec and non-feature doc is in the index, and every feature doc in the Features table; every link, `#anchor` and code path resolves.
 - No fact is restated in full outside its home; no SHALL/MUST outside specs; no suspected defect written as a SHALL.
-- For each feature: from its feature doc and direct links, an agent can explain the trigger, inputs, main flow, state changes, outcomes, dependencies, constraints, failures and code locations without searching the code. Explain each feature from the docs alone, compare that with the code, and fix the doc where they differ.
+- Each feature passes the feature test in `RULES.md`: explain it from the docs alone, compare that with the code, and fix the doc where they differ.
 - No doc holds history; docs stay within the size budget in `WRITING.md` ("Writing for agents").
 
 ## 5. Retire the old sources
