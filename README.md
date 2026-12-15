@@ -37,7 +37,7 @@ gh skill update --all   # pull later changes
 Authoring machine — symlink so edits in this repo are live:
 
 ```sh
-ln -s ~/Projects/Common/skills/claude/CLAUDE.md ~/.claude/CLAUDE.md
+ln -sf ~/Projects/skills/claude/CLAUDE.md ~/.claude/CLAUDE.md
 ```
 
 Other machines — copy it:
