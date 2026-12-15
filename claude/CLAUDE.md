@@ -30,14 +30,3 @@
 
 ## Reporting & Artifacts
 - When a task calls for a written document (report, handoff, exploration notes, plan, …), ask which format I want and suggest one: HTML artifact (visual: diagrams, flow charts, tables), Claude Doc (text to keep, edit or pass on), or a summary in this session. OpenSpec work stays in OpenSpec files.
-
-## Commits
-- Format: `<branch-name>: <Message>`, one line, no body, first letter of the message upper case, e.g. `PROJ-123: Add order export endpoint`.
-- No `Co-Authored-By` or any other trailer: some repos' CI rejects them.
-- One commit per complete, working feature or logical change. Fold its tests, task-checkbox updates, doc tweaks and follow-up fixes into it; no per-file, per-task or "fix typo" commits.
-
-## Jira Tickets
-- Assign tickets you create for me to me.
-- Description has exactly two sections, **Background** (problem and impact, 2-4 sentences) and **Acceptance Criteria** (observable, testable behaviour bullets).
-- No implementation details (file/function names, API parameters, design choices); those belong in the OpenSpec change / PR.
-- Bugs: Background also gives the root cause (e.g. missing API parameter, wrong request behaviour) and Acceptance Criteria are technical and testable, still without file/function names.
