@@ -1,6 +1,6 @@
 ---
 name: openspec-ship
-description: Ship a finished OpenSpec change - archive it, split the work into several focused commits, rebase onto the latest default branch, then push and open a GitHub pull request - with a gate for the user before committing and before the PR. Picks up where a previous run stopped. Use when the user types /openspec-ship or asks to archive, commit and open a PR for an OpenSpec change in one go. Never merges or force-pushes without asking.
+description: "Ship a finished OpenSpec change: archive it, commit, rebase onto the default branch, push and open a GitHub PR, with user gates before committing and before the PR. Resumable. Use when the user types /openspec-ship or asks to archive, commit and open a PR for an OpenSpec change in one go."
 argument-hint: "[change-name]"
 ---
 
@@ -38,13 +38,13 @@ Invoke the `openspec-archive-change` skill for `<change>` and follow it, includi
 ## Step 2: Group commits
 
 1. Read `git status --porcelain` and `git diff` (plus untracked files) for everything not yet committed.
-2. Split it into the **fewest commits that each make sense on their own**. Typical groups, in this order:
+2. Split it into the **fewest commits that each make sense on their own**, following the user's commit rules (CLAUDE.md, memory) when they say how to group. Otherwise, typical groups, in this order:
    - feature code (split further only when the change has clearly separate parts)
    - tests, when they are not inseparable from the code they cover
    - docs and config
    - OpenSpec: the archived change and the synced `openspec/specs/` (omit when OpenSpec is gitignored)
 3. **Unrelated files:** anything that does not trace back to the change (for example a local config edit) goes in an `excluded` row and stays uncommitted unless the user moves it into a group.
-4. **Messages:** match the style of the repo's recent `git log --oneline -20` (conventional prefixes, scopes, case). Each message says what changed and why. Every commit body ends with the attribution line from the session's git instructions, when there is one.
+4. **Messages:** say what changed and why, in the format and with the trailers the user's commit rules give (CLAUDE.md, memory); without such rules, match the repo's recent `git log --oneline -20` and end with the session's attribution line, if any.
 5. **Gate:** show one table `# | Files | Message` plus the `excluded` row, and ask `accept / edit / stop`. On `edit`, apply the user's changes and show the table again.
 
 ## Step 3: Commit

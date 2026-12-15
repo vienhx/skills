@@ -1,6 +1,6 @@
 ---
 name: pr-review-address
-description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Assesses the unanswered threads in one table, takes the user's decisions in one batch, commits each fix group (keeping OpenSpec in sync), then drafts and posts replies. Resumable from an audit log.
+description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Resumable from an audit log.
 argument-hint: "[pr-number]"
 ---
 
@@ -14,13 +14,13 @@ Review table (validity + recommendation) → user decides in one batch → Apply
 
 When the repo uses OpenSpec, each fix also says which spec artifacts it makes stale, and they are updated with the code so specs never lag behind review fixes.
 
-The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth for resume. The folder is gitignored through `.git/info/exclude`, so it can never be committed, and it sits inside the worktree, so it is deleted when the worktree is removed.
+The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth for resume. Its folder is gitignored through `.git/info/exclude` and lives inside the worktree.
 
 ---
 
 ## Phase 0: Preflight & Resume
 
-1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .pr-review` fails, append `.pr-review` to `$(git rev-parse --git-path info/exclude)`, with no trailing slash so the rule matches before the folder exists. Every worktree shares that file, so this runs once per repo.
+1. **Log folder:** run from the repo root (`git rev-parse --show-toplevel`). If `git check-ignore -q .pr-review` fails, append `.pr-review` to `$(git rev-parse --git-path info/exclude)`, with no trailing slash so the rule matches before the folder exists.
 2. **PR:** use `$ARGUMENTS`, else `gh pr view --json number`. If none, stop and tell the user.
 3. **PR state:** `gh pr view {pr} --json state,headRefName`. If not `OPEN`, stop. If `headRefName` ≠ `git rev-parse --abbrev-ref HEAD`, stop and ask the user to check out the PR branch.
 4. **Working tree:** if `git status --porcelain` shows changes, warn and ask `continue / stop` — pre-existing edits could leak into group commits. Skip this check when resuming a group in `APPLYING` (those changes are expected).
@@ -71,7 +71,7 @@ Read every comment in a thread — later replies (including the user's earlier o
 
 - Pure questions (no implied code change) go in a **questions group** `Q`, listed last, no commit.
 - Order: correctness/safety → behavior → structure → cosmetic/doc → questions.
-- Per code group, draft a commit message: imperative, first letter uppercase, describes what changes and why (e.g. `Guard against nil feed entries in sync handler`).
+- Per code group, draft a commit message saying what changes and why, in the format the user's commit rules give (CLAUDE.md, memory), else the style of the repo's recent `git log`.
 
 **Assess each thread** by reading the relevant code, not just the diff hunk:
 - **Validity** — `valid`, `partly valid`, `not valid`, or `question`, with a one-line reason grounded in the code (e.g. "`entries[0]` read before length check", "name matches package convention"). Be honest: a comment that is technically right but not worth the churn is still `valid`.
@@ -174,14 +174,14 @@ Apply the reply: thread-level overrides beat group-level ones, which beat the re
 
 For each group in order: if no thread is `FIX`/`CUSTOM`, set it `NO CHANGES` (or `SKIPPED` if every thread is `SKIP`) and move on. Otherwise set it `APPLYING`.
 
-1. **Apply** every `FIX`/`CUSTOM` thread's plan and spec line. Read each file before editing, change only what the plan covers, and follow custom guidance over the default. If two threads need conflicting edits, stop and ask. Write spec edits in the artifact's existing style (`SHALL` requirements with `WHEN`/`THEN` scenarios in specs).
+1. **Apply** every `FIX`/`CUSTOM` thread's plan and spec line. Change only what the plan covers, and follow custom guidance over the default. If two threads need conflicting edits, stop and ask. Write spec edits in the artifact's existing style (`SHALL` requirements with `WHEN`/`THEN` scenarios in specs).
 2. **Verify** — run the project's build/typecheck and the tests for touched packages (e.g. `go build ./... && go test ./pkg/...`). If the group edited spec artifacts, also run `openspec validate {change} --strict` (or `openspec validate --specs --strict` for `main specs`). On failure, fix it if the cause is clearly in this group's edits; otherwise stop and show the error.
 3. **Commit** — adjust the commit message if decisions changed the scope, then:
    ```bash
    git add {only files modified in this group, including spec artifacts git tracks}
-   git commit -m "{branch}: {Message}"
+   git commit -m "{message}"
    ```
-   No trailers. One commit per group — never mix groups. If `openspec/` is gitignored (e.g. shared across worktrees through a symlink), the spec edits are already saved in the main checkout and are not committed.
+   One commit per group — never mix groups. If `openspec/` is gitignored (e.g. shared across worktrees through a symlink), the spec edits are already saved in the main checkout and are not committed.
 4. Set group status `DONE sha={short_sha}`, update `Last updated`, report the hash, move to the next group.
 
 **The user can safely clear context after a commit** — re-running the skill resumes from the audit log.

@@ -1,6 +1,6 @@
 ---
 name: openspec-build
-description: Run a full OpenSpec feature build end to end - explore, propose, review the proposal, apply, review the code - with a gate for the user at each step and the cheapest reliable model per step. Reviews run on Codex, or an Opus subagent when Codex is missing. Resumable across /clear from a state file. Use when the user types /openspec-build or asks to build a feature through the whole OpenSpec flow in one go. Never commits or pushes.
+description: Run a full OpenSpec feature build (explore, propose, review, apply, review) with a user gate at each step. Resumable across /clear. Use when the user types /openspec-build or asks to build a feature through the whole OpenSpec flow in one go. Never commits or pushes.
 argument-hint: "[idea text | change-name]"
 ---
 
