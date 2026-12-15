@@ -34,16 +34,19 @@ gh skill update --all   # pull later changes
 
 ## Global CLAUDE.md
 
-`claude/CLAUDE.md` holds my global Claude Code rules (loaded in every project).
+My global Claude Code rules, kept here and written to `~/.claude/CLAUDE.md` on each machine as a plain file (no imports into this repo):
 
-Authoring machine — symlink so edits in this repo are live:
+- `claude/CLAUDE.md`: shared rules.
+- `claude/commits-work.md` / `claude/commits-personal.md`: commit rules per machine.
+- `claude/personal-repos.txt`: personal repos on the work machine, which get the personal commit rules in a `CLAUDE.local.md` (kept out of git through `.git/info/exclude`).
 
-```sh
-ln -s ~/Projects/Common/skills/claude/CLAUDE.md ~/.claude/CLAUDE.md
-```
-
-Other machines — copy it:
+Clone this repo to `~/Projects/skills` on each machine, then after every pull:
 
 ```sh
-gh api repos/vienhx/skills/contents/claude/CLAUDE.md -H "Accept: application/vnd.github.raw" > ~/.claude/CLAUDE.md
+git pull && claude/sync.sh work       # work machine
+git pull && claude/sync.sh personal   # personal machine
 ```
+
+The first run on a machine needs `--force` to replace a hand-written `~/.claude/CLAUDE.md`; it is backed up to `CLAUDE.md.bak`. Edit the sources here, never the generated files.
+
+On a work machine, also install the `jira-ticket` skill.
