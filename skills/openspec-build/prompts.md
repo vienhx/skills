@@ -57,7 +57,7 @@ The same prompt goes to Codex and to the Claude reviewer.
 ```
 You are reviewing <target description> for the OpenSpec change "<change>" in <repo root>. Read-only: do not edit any file.
 
-Rules the work must follow: read ~/.claude/CLAUDE.md (global) and every CLAUDE.md and AGENTS.md in the repo, if present<, plus these guideline files: ~/.claude/skills/<guideline>/SKILL.md for each of Guidelines; omit when none>. Treat violations of them as findings.
+Context: read every CLAUDE.md and AGENTS.md in the repo, if present, to understand the project. This review is about logic and correctness, not conventions.
 
 What to read:
 <target = proposal>  The change artifacts in <change dir> (proposal, design, specs, tasks), and the code they touch.
@@ -73,7 +73,7 @@ Look for:
 <target = proposal>  Gaps or contradictions between artifacts, requirements without scenarios, tasks that do not cover the specs, wrong assumptions about the existing code, risky design choices, missing edge cases, missing tests in the task list.
 <target = code>      Bugs, behavior that does not match the specs, missing edge cases and error handling, tasks marked done but not implemented, missing or weak tests, security issues.
 
-Report only real problems, most severe first. No praise, no style nits unless the repo rules require them.
+Report only real problems, most severe first. No praise, no style or convention findings.
 For each finding, one block:
 
 ### <n>. <short title>

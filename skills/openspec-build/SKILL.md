@@ -19,7 +19,7 @@ Each gate in this skill is the user's approval for the phase after it. Do not as
 
 The state file `.openspec-build/<change>.md` at the repo root is the source of truth for resume. Review prompts and findings live next to it in `.openspec-build/<change>/`. Prompt templates are in [prompts.md](prompts.md), and the Codex runner is [codex-review.sh](codex-review.sh), both next to this file.
 
-**Guidelines:** language conventions live in skills named `guideline-<lang>` (for example `guideline-go`), installed at `~/.claude/skills/guideline-<lang>/SKILL.md`. They only load rules into context. The change's guidelines are the installed `guideline-<lang>` skills for the languages it touches, recorded in the state file. Whoever writes or reviews the change works with them loaded: the main session for propose and proposal fixes (invoke them again after a `/clear`), the apply agent through its prompt, and the reviewer by reading the files.
+**Guidelines:** language conventions live in skills named `guideline-<lang>` (for example `guideline-go`), installed at `~/.claude/skills/guideline-<lang>/SKILL.md`. They only load rules into context. The change's guidelines are the installed `guideline-<lang>` skills for the languages it touches, recorded in the state file. Whoever writes the change works with them loaded: the main session for propose and proposal fixes (invoke them again after a `/clear`), and the apply agent through its prompt. Reviews do not check conventions.
 
 ---
 
