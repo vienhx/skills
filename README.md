@@ -13,17 +13,7 @@ Personal agent skills, one per folder under `skills/`.
 
 ## Install
 
-Authoring machine: clone the repo, then symlink every skill so edits in this repo are live:
-
-```sh
-git clone https://github.com/vienhx/skills.git
-cd skills
-./scripts/link.sh
-```
-
-The script links each `skills/<name>` to `~/.claude/skills/<name>` (override with `CLAUDE_SKILLS_DIR`). Rerun it after adding a skill. It never overwrites a real folder already at the destination.
-
-Other machines: install a copy with the GitHub CLI:
+Install a copy with the GitHub CLI:
 
 ```sh
 gh skill install vienhx/skills <skill-name> --agent claude-code --scope user
