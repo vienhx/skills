@@ -15,7 +15,6 @@ Decisions from exploration, for context:
 <Decisions section from the state file>
 
 Rules:
-- Follow the repo's CLAUDE.md and existing code style. Touch only what the tasks need.
 - Do not commit, push, or archive.
 - If a task is ambiguous in a way that changes the code you write, stop and report BLOCKED with the question and your proposed default. Do not guess.
 - When all tasks are done, run the project's build, typecheck, and tests. Fix failures you caused.
@@ -35,7 +34,6 @@ Fix exactly these findings, nothing else:
 <accepted findings: #, location, issue, the fix the user chose>
 
 Rules:
-- Follow the repo's CLAUDE.md and existing code style.
 - Do not commit, push, or archive.
 - After fixing, run the project's build, typecheck, and tests. Fix failures you caused.
 
@@ -43,7 +41,7 @@ Rules:
 In the summary, include: each finding # with fixed / not fixed (and why), and build/typecheck/test results.
 ```
 
-When `SendMessage`-ing the original apply agent instead, send only the "Fix exactly these findings" list and the last two rules.
+When `SendMessage`-ing the original apply agent instead, send only the "Fix exactly these findings" list and the rules.
 
 ---
 

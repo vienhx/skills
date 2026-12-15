@@ -15,18 +15,16 @@ Copied files are deleted with the worktree. Anything you want to keep after clos
 
 Per-worktree scratch folders, such as `.pr-review` from the pr-review-address skill, are only gitignored. Don't list them in either file, so each worktree starts without them and loses them when it closes.
 
-Claude Code asks for confirmation before editing a file through a shared symlink ("outside working directory via a symlink"), because the real path sits in the main checkout. Skills can't turn that prompt off. Listing each shared folder's main-checkout path in `permissions.additionalDirectories` of `.claude/settings.local.json` does, and copying `.claude` gives every new worktree the same setting.
+Claude Code asks for confirmation before editing through a shared symlink, because the real path is in the main checkout. Listing each shared folder's main-checkout path in `permissions.additionalDirectories` of `.claude/settings.local.json` stops that, and copying `.claude` gives every new worktree the same setting.
 
 ## Orca rules that cause silent skips
 
 Orca only logs a warning when it skips an entry, so check these first when something is missing:
 
-1. **Literal paths only.** In `.worktreeinclude`, lines containing `*` or `?`, or starting with `!`, are skipped. Write `.claude`, not `.claude/**`. Claude Code's own worktrees accept the same literal paths.
+1. **Literal paths only.** In `.worktreeinclude`, lines containing `*` or `?`, or starting with `!`, are skipped. Write `.claude`, not `.claude/**`.
 2. **Must be gitignored by the bare name.** Orca runs `git check-ignore` on the path as written, such as `openspec`, with no trailing slash. A `.gitignore` rule like `openspec/**` matches the files inside but not the folder itself, so Orca skips it. Add the exact name to `.git/info/exclude`. For a shared folder, write `openspec` with no trailing slash: in worktrees it is a symlink, which a folder-only rule like `openspec/` doesn't match, so `git status` shows it as untracked.
 3. **`sharedDirectories` entries must be existing directories.** Files can't be shared, and a missing folder is skipped.
 4. **Don't list a shared folder in `.worktreeinclude` too.** Keep each path in one list only.
-
-When Orca removes a worktree, it unlinks the symlinks before deleting the folder, so the main checkout's shared folders are safe.
 
 ## Steps
 
@@ -82,7 +80,7 @@ Run the bundled checker against the repo:
 ~/.claude/skills/orca-worktree-setup/scripts/check.sh <repo-dir>
 ```
 
-It reports every entry Orca would skip: patterns, paths that aren't directories, shared folders also listed for copying, and paths not ignored by their bare name. `missing` means the path doesn't exist yet. That's fine for `.env`, which Orca copies once it exists. Lines tagged `perm` cover Claude Code: a shared folder missing from `additionalDirectories`, or a settings file that `.worktreeinclude` doesn't copy.
+`missing` means the path doesn't exist yet. That's fine for `.env`, which Orca copies once it exists. Lines tagged `perm` cover Claude Code: a shared folder missing from `additionalDirectories`, or a settings file that `.worktreeinclude` doesn't copy.
 
 When `.git/info/exclude` is the right place for the missing ignore rules, add them with `--fix`. It also adds missing shared folders to `.claude/settings.local.json`. If a path is tracked by git, it can't be shared or copied. Tell the user instead of changing anything.
 
