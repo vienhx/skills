@@ -19,6 +19,13 @@
 - Give every subagent, Claude or Codex, a self-contained prompt with the goal, relevant paths, the rules that apply, and the expected output. Ask for a concise result, not raw dumps.
 - Subagents follow the same rules, so no side-effecting changes before I've approved the plan. I only see what you relay, so pass on the findings that matter.
 
+## Scripts over MCP
+- When a task moves bulk content between a service and local files (syncing a doc, exporting rows, reading many tickets), prefer a script that calls the service's API directly over MCP tool calls, so the payload never passes through context. Look for an existing script first (e.g. the repo's `tools/`).
+- Use MCP for small, interactive reads/writes (one ticket, one comment) or when no API credentials are set up.
+- Scripts print summaries or diffs, never full payloads; credentials come from env/.env and are never printed.
+- If a recurring MCP workflow is costly in tokens, propose turning it into a script.
+- Language: TypeScript for API client libraries the agent writes code against (typed signatures double as docs); run with Deno and scope permissions per script (`--allow-net=<host>`, `--allow-read=<dir>`), and type-check with `deno check` before relying on it. Python for data pipelines and one-off transfers (pull, aggregate, print a summary), as single-file `uv run` scripts with inline dependencies.
+
 ## Coding Discipline
 - Surgical changes: touch only what the task needs. Don't reformat, reword comments, or refactor adjacent code; match the existing style. Mention unrelated dead code or issues instead of fixing them.
 - Clean up only your own mess: remove imports/vars/functions your change made unused; leave pre-existing dead code alone.
