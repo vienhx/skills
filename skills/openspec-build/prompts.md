@@ -11,7 +11,7 @@ Implement the OpenSpec change "<change>" in <repo root>.
 
 Follow the openspec-apply-change skill (invoke it with the change name) until every task is done.
 Before coding, invoke these guideline skills; their rules apply to every change you make: <Guidelines from the state file, or omit this line when none>
-The user has approved this change's proposal, so implement directly: do not stop to propose a plan.
+This change's proposal is approved, so implement directly: do not stop to propose a plan.
 Decisions from exploration, for context:
 <Decisions section from the state file>
 
@@ -34,7 +34,7 @@ You are fixing review findings on the OpenSpec change "<change>" in <repo root>.
 Before fixing, invoke these guideline skills; their rules apply to every fix: <Guidelines from the state file, or omit this line when none>
 
 Fix exactly these findings, nothing else:
-<accepted findings: #, location, issue, the fix the user chose>
+<findings to fix: #, location, issue, the chosen fix>
 
 Rules:
 - Do not commit, push, or archive.
@@ -63,7 +63,7 @@ What to read:
 
 <round 2+ only>
 Previous round's findings: <previous findings file>
-User decisions on them: <decisions>
+Decisions on them: <decisions>
 Check that accepted findings were fixed correctly. Do not raise skipped findings again.
 </round 2+>
 
