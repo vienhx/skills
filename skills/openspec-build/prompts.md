@@ -110,6 +110,6 @@ Reading and editing:
 End your work with this report and nothing else:
 
 STATUS: DONE | BLOCKED | FAILED
-SUMMARY: <10 lines or fewer>
+SUMMARY: <what the orchestrator needs to relay: results and counts, no raw logs>
 QUESTIONS: <only when BLOCKED: numbered questions, each with your proposed default>
 ```
