@@ -26,17 +26,19 @@
 
 <Optional. Processes, schedules and the config, flags and secrets that change behaviour, with where each value lives.>
 
+## Build and deployment
+
+<Optional. How it is built, packaged and deployed, and where the build files live. Version values stay in those files.>
+
 ## Conventions
 
 - <Rule an agent must follow when writing code here.>
 
-## Decisions
+## Before changing
 
-Choices in force in the built code. A changed decision replaces its row.
+Built choices that rule out a plausible alternative that would break something. The full reasoning stays in the change's design.
 
-| Area | Decision | Why | Rejected |
-| --- | --- | --- | --- |
-| <Area> | <What was chosen> | <Reason> | <Alternative and why not, or —> |
+- Don't <alternative>: <what breaks>. <What the code does instead, by stable symbol>.
 
 ## Risks
 

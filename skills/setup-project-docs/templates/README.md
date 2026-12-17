@@ -17,6 +17,6 @@ Every doc and spec except feature docs, which the Features table in the overview
 | **Specs** (behaviour) | | |
 | [<capability>](../openspec/specs/<capability>/spec.md) | <A few words> | `<dir>/` |
 | **Tech** (how it is built and why) | | |
-| [tech/architecture.md](tech/architecture.md) | Stack, layout, code map, cross-cutting decisions | |
+| [tech/architecture.md](tech/architecture.md) | Stack, layout, code map, cross-cutting traps | |
 | **Ideas** (not built yet) | | |
 | [ideas/<area>.md](ideas/<area>.md) | <A few words> | |
