@@ -2,23 +2,58 @@
 # Run one read-only Codex review. The prompt is fed on stdin from a file, so stdin
 # always reaches EOF: an inherited open stdin (e.g. a background shell) makes
 # `codex exec` wait forever on "Reading additional input from stdin...".
-# Usage: codex-review.sh <model> <prompt-file> <out-file> [timeout, default 30m]
-# Exit 124 means Codex hit the timeout.
+# With a session file, the first run saves the Codex session id there and later runs
+# resume that session, so Codex keeps what it already read instead of reading it again.
+# Usage: codex-review.sh <model> <prompt-file> <out-file> [session-file] [timeout, default 30m]
+# Exit 124 means Codex hit the timeout; exit 3 means resuming the saved session failed.
 set -euo pipefail
 
 if [ "$#" -lt 3 ]; then
-  echo "usage: $(basename "$0") <model> <prompt-file> <out-file> [timeout]" >&2
+  echo "usage: $(basename "$0") <model> <prompt-file> <out-file> [session-file] [timeout]" >&2
   exit 2
 fi
 
 model="$1"
 prompt_file="$2"
 out_file="$3"
-limit="${4:-30m}"
+session_file="${4:-}"
+limit="${5:-30m}"
 
 if [ ! -f "$prompt_file" ]; then
   echo "prompt file not found: $prompt_file" >&2
   exit 2
 fi
 
-timeout "$limit" codex exec -m "$model" -s read-only -o "$out_file" - < "$prompt_file"
+if [ -z "$session_file" ]; then
+  timeout "$limit" codex exec -m "$model" -s read-only -o "$out_file" - < "$prompt_file"
+  exit 0
+fi
+
+session_id=""
+[ -s "$session_file" ] && session_id="$(tr -d '[:space:]' < "$session_file")"
+
+if [ -n "$session_id" ]; then
+  # resume has no -s flag, so force read-only through the config override.
+  status=0
+  timeout "$limit" codex exec resume -m "$model" -c 'sandbox_mode="read-only"' \
+    -o "$out_file" "$session_id" - < "$prompt_file" > /dev/null || status=$?
+  if [ "$status" -ne 0 ]; then
+    [ "$status" -eq 124 ] && exit 124
+    echo "resume of session $session_id failed (exit $status)" >&2
+    exit 3
+  fi
+  echo "resumed session $session_id"
+  exit 0
+fi
+
+# New session: --json prints events on stdout; keep only the session id.
+events="$(mktemp)"
+trap 'rm -f "$events"' EXIT
+timeout "$limit" codex exec --json -m "$model" -s read-only -o "$out_file" - < "$prompt_file" > "$events"
+session_id="$(grep -m1 '"thread.started"' "$events" | sed -n 's/.*"thread_id":"\([^"]*\)".*/\1/p')"
+if [ -n "$session_id" ]; then
+  printf '%s\n' "$session_id" > "$session_file"
+  echo "new session $session_id"
+else
+  echo "warning: no session id found; the next round starts a new session" >&2
+fi
