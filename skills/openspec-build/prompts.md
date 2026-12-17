@@ -20,6 +20,8 @@ Rules:
 - If a task is ambiguous in a way that changes the code you write, stop and report BLOCKED with the question and your proposed default. Do not guess.
 - When all tasks are done, run the project's build, typecheck, and tests. Fix failures you caused.
 
+<Reading rules>
+
 <Report format>
 In the summary, include: tasks completed (N/M), files changed, and build/typecheck/test results (pass/fail counts, not raw logs).
 ```
@@ -39,6 +41,8 @@ Fix exactly these findings, nothing else:
 Rules:
 - Do not commit, push, or archive.
 - After fixing, run the project's build, typecheck, and tests. Fix failures you caused.
+
+<Reading rules>
 
 <Report format>
 In the summary, include: each finding # with fixed / not fixed (and why), and build/typecheck/test results.
@@ -84,6 +88,19 @@ If there are no findings, reply exactly: NO FINDINGS
 ```
 
 For the Claude reviewer, add before the review: "Return the findings as your final report; the orchestrator writes them to a file."
+
+---
+
+## Reading rules
+
+Every tool turn resends the whole context, so fewer turns and smaller reads cost fewer tokens.
+
+```
+Reading and editing:
+- Batch: read several files or ranges in one tool call, and make all edits to one file in one call.
+- Do not re-read a file you have already read or edited, unless it changed outside your own edits.
+- Navigate before reading: if an LSP tool is available for the language (load it with ToolSearch if it is deferred), use documentSymbol for a file's outline, findReferences or incomingCalls for usages, and goToDefinition or hover for signatures. Without one, use `grep -n`. Then read only the ranges you need; never read a whole file over about 300 lines.
+```
 
 ---
 
