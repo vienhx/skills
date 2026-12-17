@@ -25,8 +25,8 @@ Draft the map before writing:
 specs/<capability>    one per behaviour a user or caller can observe
 features/<feature>.md one per user-facing feature: entry points, flow, failures,
                       implementation map
-tech/<topic>.md       structure, code map, conventions, decisions in force,
-                      build, deployment; one per service or topic
+tech/<topic>.md       structure, code map, conventions, build, deployment,
+                      traps (Before changing); one per service or topic
 ideas/<area>.md       planned-but-unbuilt design the user wants to keep
 overview.md           product, goals, glossary, feature list, open questions
 waitlist.md           only items the user asks for (planned-but-unbuilt work is
@@ -37,8 +37,8 @@ waitlist.md           only items the user asks for (planned-but-unbuilt work is
 - List features as a user would name them, each with its entry points and the specs it relies on. Include background jobs and integrations. Skip a feature doc only when the spec's Purpose and a tech doc Code map row still explain the feature in full; anything with several steps, state changes, async work or recovery needs one. Write "Unknown" for facts the code doesn't settle, naming what needs checking.
 - Existing specs that hold build, toolchain, dependency or image facts move into tech docs.
 - A rule that spans capabilities gets one home, the capability that owns the concept; others summarise and link to it.
-- List the decisions found (one line each, with the tech doc that will hold it) for the user to cut. Keep only choices in force today.
-- Map the facts in sources that will be retired, not only the obvious ones: current limitations and operating conditions -> Failures and limitations or Risks; unresolved findings -> Open questions; reasons and consequences behind decisions in force -> Decisions tables, Risks or Conventions.
+- List the traps found: decisions in force that rule out a plausible alternative that would break something (one line each, with the tech doc that will hold it) for the user to cut. Other decisions stay in their sources' history, not in docs.
+- Map the facts in sources that will be retired, not only the obvious ones: current limitations and operating conditions -> Failures and limitations or Risks; unresolved findings -> Open questions; reasons and consequences behind decisions in force -> Before changing traps, Risks or Conventions; version pins with a reason -> the Library pins table in `tech/versions.md`.
 - Carry project-specific rules from an existing rules file into `RULES.md` or `WRITING.md`; raise any that conflict with the templates as questions.
 - Present the map to the user with what goes in each home.
 
@@ -50,7 +50,7 @@ waitlist.md           only items the user asks for (planned-but-unbuilt work is
   - A source requirement the code doesn't implement -> a question for the user: unbuilt work (`ideas/`), a known defect (Failures and limitations), or dropped. Don't decide it yourself.
 - Specs follow [../templates/spec.md](../templates/spec.md): Related and Tests lines, Purpose, then requirements with SHALL and WHEN/THEN scenarios carrying exact values, limits and edge cases (from old specs and tests).
 - Feature docs follow [../templates/feature.md](../templates/feature.md). Trace each flow through the code: trigger and input, components, state changes, outcome, failure paths; then what the feature owns, uses and emits, and the invariants a change must keep. Name code by stable symbol in steps and by path in the implementation map. [feature-example.md](feature-example.md) shows the level of detail.
-- Tech docs follow [../templates/tech.md](../templates/tech.md), with a code map of the modules a reader needs, not every file. Decisions go in their Decisions table with the reasons the sources give. Don't invent reasons; write "unknown" when the sources don't say.
+- Tech docs follow [../templates/tech.md](../templates/tech.md), with a code map of the modules a reader needs, not every file. Traps go in Before changing as `Don't <alternative>: <what breaks>.` with what breaks taken from the sources. Don't invent consequences; when the sources don't say what breaks, it is not a trap.
 - Move conventions out of `CLAUDE.md` / `AGENTS.md` into tech docs when they are design facts, leaving those files with a pointer if the user agrees.
 - Fill the index in `README.md` (every spec and non-feature doc) and the Features table in `overview.md` (every feature and its docs). Their Code columns name the directories each entry owns, as deep as needed to tell entries apart; a file path or stable symbol only when entries share a directory.
 - Put conflicts and undecided points in Open questions in `overview.md`.

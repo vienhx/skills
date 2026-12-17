@@ -32,7 +32,10 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 
 - One per service or topic. The Code map lists the modules a reader needs, with paths and stable symbols, not every file.
 - Data model, Interfaces and events, and Runtime and configuration are the homes for the schemas, contracts and config that feature docs link to. Describe ownership, the fields that matter, transaction boundaries and delivery guarantees; link to the authoritative schema or config file rather than copying every field. Omit a section the topic doesn't have.
-- The Decisions table holds the choices in force in the built code, with why and what was rejected. A decision enters it in the same commit as the code that implements it. A changed decision replaces its row. A choice that spans services goes in `tech/architecture.md`.
+- Sections, in this order, omitting optional ones: Structure, Code map, Data model, Interfaces and events, Runtime and configuration, Build and deployment, Conventions, Before changing, Risks, How to check.
+- Tech docs have no Decisions table. A built decision that rules out a plausible, harmful alternative becomes one bullet in Before changing: `Don't <alternative>: <what breaks>. <What the code does instead, by stable symbol>.` The full reasoning stays in the change's design (the archived `design.md` with OpenSpec); git keeps the history. A trap enters the doc in the same commit as the code that implements it, and a changed trap replaces its bullet. A trap that spans services goes in `tech/architecture.md`.
+- A trap that is already a spec requirement links the spec instead of restating it.
+- Library version pins that need a reason go in the Library pins table (`Library | Pin | Why`) in `tech/versions.md`; the pinned value itself stays in the build file.
 - Diagrams show structure, as Mermaid or ASCII in a code block. Write flows as numbered steps, not diagrams.
 
 ## Code paths
@@ -41,7 +44,7 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 
 ## Keeping docs current
 
-- A change is finished when its specs and docs match the code. Doc updates go in the same commit as the code they describe; delta specs merge when the change is archived. A built decision that lives only in chat, a commit message, a plan or a change artifact is not recorded.
+- A change is finished when its specs and docs match the code. Doc updates go in the same commit as the code they describe; delta specs merge when the change is archived. A built trap that lives only in chat, a commit message, a plan or a change artifact is not recorded.
 - Plans and in-flight change artifacts (proposal, design, tasks, delta specs, superpowers plans, ...) are working material for one change.
 - Update docs in place: replace the old rule rather than appending history.
 - When a change ships, move what it built from `ideas/` into specs, feature and tech docs, written as current behaviour, and remove it from the idea doc; delete an idea doc once it is empty. Update the feature list in [overview.md](overview.md).

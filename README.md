@@ -4,7 +4,7 @@ Personal agent skills, one per folder under `skills/`.
 
 | Skill | What it does |
 | --- | --- |
-| [project-docs](skills/project-docs/SKILL.md) | Keeps a project's docs (specs, feature flows with code maps, tech and current decisions) in one home each, so agents understand features without reading code deeply |
+| [docs-keeper](skills/docs-keeper/SKILL.md) | Sets up and keeps a project's docs (specs, feature flows with code maps, tech docs with the traps to avoid) in one home each, so agents understand features without reading code deeply |
 | [pr-review-address](skills/pr-review-address/SKILL.md) | Works through GitHub PR review threads you haven't answered yet: groups them by theme, assesses validity and recommends fix / won't fix in one table, takes your decisions in one batch, applies and commits each group, then drafts and posts replies |
 | [orca-worktree-setup](skills/orca-worktree-setup/SKILL.md) | Sets up a repo for Orca worktrees: symlinks folders like openspec so edits survive closing a worktree, copies local files like .env and .claude, and checks for entries Orca would silently skip |
 | [openspec-build](skills/openspec-build/SKILL.md) | Runs a full OpenSpec feature build - explore, propose, review, apply, review - on its own, stopping only for decisions that change the logic and have more than one reasonable answer, with the right model per step. Reviews run on Codex, or an Opus subagent when Codex is missing. Resumable across `/clear`; never commits |
