@@ -23,7 +23,7 @@ The state file `.openspec-build/<change>.md` at the repo root is the source of t
 
 ## Autonomy
 
-Run every phase without stopping when the next step is clear: the specs, the recorded decisions, the code, or a recommended default settle it. Record each choice made this way in the state file's Decisions (with its reason) and keep going.
+Run every phase without stopping when the next step is clear: the specs, the recorded decisions or the code settle it, or the choice does not change behavior and has a recommended default. A behavior or logic choice with more than one reasonable answer is always asked, even when you have a recommendation. Record each choice made this way in the state file's Decisions (with its reason) and keep going.
 
 Stop and ask only when:
 - a choice changes behavior or logic and more than one answer is reasonable, or
@@ -65,7 +65,7 @@ Guidelines: <guideline-go, ... | none>
 
 ## Phase 1: Explore (main session)
 
-1. Invoke the `openspec-explore` skill with the idea from `$ARGUMENTS` and follow it, answering from the code and the repo what you can. Ask the user only the questions the Autonomy rule allows, all in one `AskUserQuestion`.
+1. Invoke the `openspec-explore` skill with the idea from `$ARGUMENTS` and follow it, answering from the code and the repo what you can. Ask the user only the questions the Autonomy rule allows, all in one `AskUserQuestion`. These rules replace openspec-explore's one-question-at-a-time and capture-confirmation rules: do not offer to capture or wait for a yes. Phase 2 creates the change.
 2. When nothing is left to ask, settle the scope, out of scope, and each decision with its reason, and pick a kebab-case change name.
 3. Write the state file with `Phase: PROPOSE`, the decisions, and the change's guidelines. Show the change name, scope and decisions in a few lines and go straight to Phase 2.
 

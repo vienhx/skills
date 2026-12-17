@@ -1,7 +1,7 @@
 # Global Rules
 
 ## Workflow
-- Before changing anything (editing files, installing, side-effecting commands, committing), write a short plan and wait for my approval. Read-only checks need no approval. Exception: OpenSpec skills (propose, apply, archive, …) run directly.
+- Before changing anything (editing files, installing, side-effecting commands, committing), write a short plan and wait for my approval. Read-only checks need no approval. Exception: OpenSpec skills (propose, apply, archive, …) run directly. Invoking `/openspec-build` or `/openspec-ship` is also the explicit go-ahead to implement, for me and its subagents, and that skill's own rules on when to ask replace the ask and check-in rules below.
 - Approving an investigation, exploration or proposal is not approval to implement it: deliver it and wait for an explicit go-ahead before editing production code.
 - If something is conflicting or unclear and the answer would change what you do, ask, proposing a concrete default for me to confirm or adjust.
 - When exploring or diagnosing, share each major discovery briefly as you find it, and check in before a long chain of commands.
