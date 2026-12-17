@@ -13,7 +13,7 @@ Explore ─▶ Propose ⇄ review loop ─▶ Apply ⇄ review loop ─▶ Finis
  (main)     (main)                   (subagent)
 ```
 
-Explore and propose run in the main session, because explore has already loaded the context propose needs. Apply runs in a subagent so its edits and build output stay out of the main session. Reviews run on Codex, which costs no Claude tokens, or on a fresh Opus subagent.
+Explore and propose run in the main session, because explore has already loaded the context propose needs. Apply runs in a subagent so its edits and build output stay out of the main session. Reviews run on Codex, which costs no Claude tokens, or on a separate Opus subagent.
 
 Invoking this skill is the user's approval for every phase. Do not ask for a plan inside a phase. Never commit, push, or archive. The user does that after Finish.
 
@@ -52,6 +52,8 @@ Reviewer: codex | claude
 Codex model: gpt-6.2-sol
 Apply model: sonnet | opus
 Apply agent: <agent id, or none>
+Proposal reviewer: <agent id, or none>
+Code reviewer: <agent id, or none>
 Guidelines: <guideline-go, ... | none>
 
 ## Decisions
@@ -106,12 +108,12 @@ Run the **Review loop** with target `code`. The fixer is the apply agent: `SendM
 
 Used by Phase 2 (`proposal`) and Phase 5 (`code`). At most 3 rounds per target.
 
-1. **Prompt:** fill the **Review prompt** from prompts.md for the target and round, and write it to `.openspec-build/<change>/<target>-review-<n>.prompt.md`. From round 2, include the previous round's findings file and the decisions on them, so the reviewer checks the fixes and does not repeat findings that were skipped.
+1. **Prompt:** write the round's prompt to `.openspec-build/<change>/<target>-review-<n>.prompt.md`. Round 1, and any round with no reviewer to resume, uses the **Review prompt** from prompts.md. From round 2 it includes the previous round's findings file and the decisions on them, so the reviewer checks the fixes and does not repeat findings that were skipped. A round 2+ that resumes the target's reviewer (Codex session or Claude agent) uses the shorter **Re-review prompt** instead.
 2. **Run the reviewer:**
    - **Codex:** one background Bash call per review, never several behind `&` in one command:
-     `<skill dir>/codex-review.sh <codex model> <prompt file> .openspec-build/<change>/<target>-review-<n>.md`
-     Use `gpt-6.2-sol` for the proposal review, and the recorded Codex model for the code review. If it exits non-zero (124 is a timeout), run this round with the Claude reviewer instead and say so in one line.
-   - **Claude:** a new `Agent` each round (`subagent_type: general-purpose`, `model: opus`) with the same prompt. Never reuse the agent that wrote the work. It returns findings in its report, and you write them to the findings file.
+     `<skill dir>/codex-review.sh <codex model> <prompt file> .openspec-build/<change>/<target>-review-<n>.md .openspec-build/<change>/<target>-review.session`
+     Use `gpt-6.2-sol` for the proposal review, and the recorded Codex model for the code review. Each target keeps one Codex session: round 1 starts it and saves its id in the session file, and later rounds resume it, so Codex does not read the project again. Exit 3 means the resume failed: delete the session file, rerun this round with the full Review prompt, and say so in one line. Any other non-zero exit (124 is a timeout): run this round with the Claude reviewer instead and say so in one line.
+   - **Claude:** each target keeps one reviewer agent. When the state file records none for the target, spawn an `Agent` (`subagent_type: general-purpose`, `model: opus`) with the Review prompt and record its id as the target's reviewer. Later rounds `SendMessage` the Re-review prompt to that agent, so it does not read the project again. If it can no longer be reached (for example after a `/clear`), spawn a new one with the full Review prompt and record its id. Never reuse the agent that wrote the work. The reviewer returns findings in its report, and you write them to the findings file.
 3. **Decide:** for each finding, choose fix or skip with a one-line reason. Ask the user only about findings where both are reasonable, or where the fix changes the design or the specs' behavior; ask them all in one `AskUserQuestion`. Show the findings as one table: `# | Severity | Location | Issue | Decision and why`, and record the decisions in the Rounds table.
 4. **Fix:** send the findings to fix to the fixer. When it reports `DONE`, record the round as fixed.
 5. **Next:** if the round had a `blocker` or `major` finding and fewer than 3 rounds are done, run another round. Otherwise end the loop.

@@ -89,6 +89,21 @@ If there are no findings, reply exactly: NO FINDINGS
 
 For the Claude reviewer, add before the review: "Return the findings as your final report; the orchestrator writes them to a file."
 
+## Re-review prompt
+
+For rounds 2 and 3, sent to the target's resumed reviewer (Codex session or Claude agent), which already holds the earlier rounds' context. For the Claude reviewer, add the same final-report line as for the Review prompt.
+
+```
+The findings from your last review were handled as follows:
+<decisions: finding #, fix | skip, one-line reason>
+
+Files changed by the fixes: <files or artifacts from the fixer's report>
+
+Re-read only those files (for code, `git diff HEAD -- <files>`). Check that the accepted findings were fixed correctly and that the fixes did not break anything. Do not raise skipped findings again. Read-only: do not edit any file.
+
+Report new or remaining problems in the same format as before, numbered from 1. If there are none, reply exactly: NO FINDINGS
+```
+
 ---
 
 ## Reading rules
