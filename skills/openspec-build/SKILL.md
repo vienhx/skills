@@ -108,7 +108,7 @@ Run the **Review loop** with target `code`. The fixer is the apply agent: `SendM
 
 Used by Phase 2 (`proposal`) and Phase 5 (`code`). At most 3 rounds per target.
 
-1. **Prompt:** write the round's prompt to `.openspec-build/<change>/<target>-review-<n>.prompt.md`. Round 1, and any round with no reviewer to resume, uses the **Review prompt** from prompts.md. From round 2 it includes the previous round's findings file and the decisions on them, so the reviewer checks the fixes and does not repeat findings that were skipped. A round 2+ that resumes the target's reviewer (Codex session or Claude agent) uses the shorter **Re-review prompt** instead.
+1. **Prompt:** write the round's prompt to `.openspec-build/<change>/<target>-review-<n>.prompt.md` and include the **Review reading rules** block from prompts.md. Round 1, and any round with no reviewer to resume, uses the **Review prompt**. From round 2 it includes the previous round's findings file and decisions. A round 2+ that resumes the target's reviewer (Codex session or Claude agent) uses the shorter **Re-review prompt** with the changed paths.
 2. **Run the reviewer:**
    - **Codex:** one background Bash call per review, never several behind `&` in one command:
      `<skill dir>/codex-review.sh <codex model> <prompt file> .openspec-build/<change>/<target>-review-<n>.md .openspec-build/<change>/<target>-review.session`
