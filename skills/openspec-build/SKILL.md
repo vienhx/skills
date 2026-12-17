@@ -118,4 +118,4 @@ Used by Phase 2 (`proposal`) and Phase 5 (`code`). At most 3 rounds per target.
 
 ## Subagent reports
 
-Every apply and fix prompt ends with the **Report format** from prompts.md: `STATUS: DONE | BLOCKED | FAILED`, a summary of 10 lines or fewer, and questions when blocked. If a report ignores the format or dumps raw logs, ask the agent once for the short form. Relay to the user only what matters.
+Every apply and fix prompt ends with the **Report format** from prompts.md: `STATUS: DONE | BLOCKED | FAILED`, a short summary of results with no raw logs, and questions when blocked. If a report ignores the format or dumps raw logs, ask the agent once for the short form. Relay to the user only what matters.
