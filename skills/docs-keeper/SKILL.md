@@ -1,5 +1,5 @@
 ---
-name: setup-project-docs
+name: docs-keeper
 description: Set up and maintain a project's docs (specs, feature docs, tech docs; current state only) so agents understand features without reading code deeply. Use when the user asks to set up docs (init), build or migrate full docs for an existing codebase (bootstrap), record a decision or finished change (record), manage waitlist items (waitlist), or review and clean up the docs (tidy). Also use before planning or finishing any change in a project that has docs/RULES.md.
 ---
 
