@@ -20,13 +20,9 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 ## Feature docs
 
 - One per feature, user-facing or not (background jobs and integrations count): its entry points, flow, state changes, failures and code locations. Skip it only when the spec's Purpose and a row in a tech doc's Code map still pass the feature test in [RULES.md](RULES.md); anything with several steps, state changes, async work or recovery needs a feature doc.
-- Fill every section of the template. Write "None" only when a section is confirmed not to apply. When a fact is unverified, write "Unknown" and name what needs checking. Never infer a guarantee from a symbol name or an existing description alone.
-- Entry points give each trigger, who can use it (role, permission, flag or config) and its input.
-- Each flow is a `### <flow>` of numbered steps ending in an **Outcome** line. A step names the component that acts, by stable symbol, what it hands on and the state it changes. For async work the Outcome states the immediate result (accepted, queued), the eventual result, retry behaviour and what happens when retries are exhausted; never claim a delivery the system does not guarantee.
-- State and dependencies say what the feature owns, what it uses that others own, and the events, jobs and calls it emits or consumes. Schemas and contracts stay in tech docs; link to them.
-- Before changing holds what the code doesn't make obvious: invariants, required ordering, idempotency, traps.
-- Summarise constraints in a line and link to their spec section; no requirements or scenarios.
-- Domain terms live in the glossary in [overview.md](overview.md); link to it.
+- Fill every section of the template; the template says what each holds. Write "None" only when a section is confirmed not to apply. When a fact is unverified, write "Unknown" and name what needs checking. Never infer a guarantee from a symbol name or an existing description alone.
+- For async work a flow's Outcome states the immediate result, the eventual result, retries and what happens when they are exhausted; never claim a delivery the system does not guarantee.
+- Schemas and contracts stay in tech docs, requirements in specs, domain terms in the glossary in [overview.md](overview.md); a feature doc links them.
 
 ## Tech docs
 
@@ -45,19 +41,18 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 ## Keeping docs current
 
 - A change is finished when its specs and docs match the code. Doc updates go in the same commit as the code they describe; delta specs merge when the change is archived. A built trap that lives only in chat, a commit message, a plan or a change artifact is not recorded.
-- Plans and in-flight change artifacts (proposal, design, tasks, delta specs, superpowers plans, ...) are working material for one change.
 - Update docs in place: replace the old rule rather than appending history.
 - When a change ships, move what it built from `ideas/` into specs, feature and tech docs, written as current behaviour, and remove it from the idea doc; delete an idea doc once it is empty. Update the feature list in [overview.md](overview.md).
 - When an idea is dropped, delete it from `ideas/`.
 - When an open question is resolved, remove it from [overview.md](overview.md) and record the answer in its home.
 - When adding a doc or spec, add it to the index in [README.md](README.md) (a feature doc: to the Features table in [overview.md](overview.md)) and to the **Context** line of every waitlist item file that needs it.
-- When deleting or moving a doc, spec, idea or waitlist file, or a code path that docs name, search `docs/`, the specs, `CLAUDE.md` and `AGENTS.md` for it and update the index, the Features table, every link, code path and **Context** line, in the same commit. Point them at the new home, or remove them when nothing replaces it.
+- After adding, moving or deleting a doc or a code path that docs name, run the docs-keeper skill's `scripts/docs_check.py` from the repo root and fix what it reports (broken links and anchors, missing code paths, docs over budget) in the same commit. It checks link targets, not link labels or names in prose: after a rename, search for the old name too.
 
 ## Writing for agents
 
-Agents read whole files, so every byte is read many times. Aim for the least total reading per task, not just small files.
+Every byte is read many times. Aim for the least total reading per task, not just small files.
 
-- Keep a doc under about 8 KB. Split a larger one by what a task needs together, and point Context lines at the part a task needs.
+- Keep a doc under about 8 KB, unless agents read it by section (the skill's `scripts/doc_reads.py` shows reads per doc). Split a larger one by what a task needs together, and point Context lines at the part a task needs.
 - Prefer tables and bullets to prose.
 - State current facts only: no "replaced", "was", "moved from", removed items, done checkboxes or dated logs.
 - Open each doc with `**Related:**` links to its neighbours.
