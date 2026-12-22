@@ -15,7 +15,7 @@ How to write and keep the docs current. Read before changing any doc, spec or wa
 - One spec per capability, named after it in kebab-case. A capability is behaviour a user or caller can observe. Build, toolchain, dependency and image facts are not capabilities; they go in tech docs.
 - A spec opens with `**Related:**` and `**Tests:**` lines, then `## Purpose` (one or two sentences), then `## Requirements`. Each `### Requirement:` states one rule with SHALL or MUST and has at least one `#### Scenario:` written as WHEN/THEN.
 - Normative words (SHALL, MUST) appear only in specs.
-- With OpenSpec, a change states spec changes as delta specs (ADDED / MODIFIED / REMOVED / RENAMED) and archiving merges them into `openspec/specs/`. Never edit `openspec/specs/` outside a change. Without OpenSpec, edit the spec in the same commit as the code.
+- With OpenSpec, a change states spec changes as delta specs (ADDED / MODIFIED / REMOVED / RENAMED) and archiving merges them into `openspec/specs/`. Never edit `openspec/specs/` outside a change, except in the docs-keeper bootstrap and tidy workflows, after the user approves the plan. Without OpenSpec, edit the spec in the same commit as the code.
 
 ## Feature docs
 

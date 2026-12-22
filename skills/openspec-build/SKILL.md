@@ -29,7 +29,7 @@ Stop and ask only when:
 - a choice changes behavior or logic and more than one answer is reasonable, or
 - a step failed and the way forward is not obvious.
 
-When stopping, ask everything open at that point in one `AskUserQuestion`, each question with a recommended default. Between phases, report progress in one line, without waiting.
+When stopping, ask everything open at that point in one `AskUserQuestion` (up to 4 questions per call; put any others in a further call), each question with a recommended default. Between phases, report progress in one line, without waiting.
 
 ---
 
