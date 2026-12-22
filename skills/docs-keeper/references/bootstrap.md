@@ -23,8 +23,8 @@ Draft the map before writing:
 
 ```
 specs/<capability>    one per behaviour a user or caller can observe
-features/<feature>.md one per user-facing feature: entry points, flow, failures,
-                      implementation map
+features/<feature>.md one per feature, user-facing or not: entry points, flow,
+                      failures, implementation map
 tech/<topic>.md       structure, code map, conventions, build, deployment,
                       traps (Before changing); one per service or topic
 ideas/<area>.md       planned-but-unbuilt design the user wants to keep

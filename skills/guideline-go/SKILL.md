@@ -98,7 +98,7 @@ These are guidelines, not unconditional rules: prefer the simplest design that k
 ## Mocks
 
 - Place mock types and their helpers at the top of the test file.
-- Create mocks through a named constructor such as `newMockLoyaltyLifecycleService()`, never `new(mockType)` or `&mockType{}` at call sites. Constructors may initialize the mock; case-specific expectations stay in the cases. Use the default constructor when a dependency must be present but is not the subject of the case, not a separate no-op type.
+- Create mocks through a named constructor such as `newMockOrderService()`, never `new(mockType)` or `&mockType{}` at call sites. Constructors may initialize the mock; case-specific expectations stay in the cases. Use the default constructor when a dependency must be present but is not the subject of the case, not a separate no-op type.
 - Implement kept mock methods with `args := m.Called(...)`, not `panic(...)`; remove methods the tested path doesn't use from the narrowed interface. When a method returns a result and an error, return a non-nil error before type-asserting the result.
 - Follow nearby `.On(...)` formatting; with no local convention, keep the receiver and `.On(...)` on one line unless it is too long.
 - Do not return mocks from case factories only to call `AssertExpectations`: use `mock.AssertExpectationsForObjects` on the dependencies stored on the service. No conditional expectation assertions inside subtests.
@@ -106,7 +106,7 @@ These are guidelines, not unconditional rules: prefer the simplest design that k
 ## Assertions
 
 - Assign results to a local `actual` before asserting, with `actual, err := ...` and its assertions adjacent. Never call an error-returning function inside `assert.NoError`.
-- `isErr` is the only error-assertion field: set in every row, including `assert.NoError` cases, and called directly without nil checks. Limit it to `assert.Error`, `assert.NoError`, `testutils.ErrorIs` or `testutils.ErrorAs`, preferring the last two over conditional `assert.EqualError`.
+- `isErr` is the only error-assertion field: set in every row, including `assert.NoError` cases, and called directly without nil checks. Limit it to `assert.Error`, `assert.NoError`, or the repository's own helpers that wrap `errors.Is` / `errors.As` (for example `testutils.ErrorIs`), preferring those helpers, where they exist, over conditional `assert.EqualError`.
 - Use `assert.AnError` for generic errors whose content doesn't matter.
 - Never assert in `t.Cleanup` callbacks or deferred functions; cleanup only releases resources.
 - Use fail-fast assertions such as `require.NotNil` when that expresses the case more clearly.

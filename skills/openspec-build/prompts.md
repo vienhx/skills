@@ -1,6 +1,6 @@
 # Prompt templates
 
-Fill the `<placeholders>` before sending. Every subagent prompt ends with the Report format.
+Fill the `<placeholders>` before sending. Every apply and fix prompt ends with the Report format; review prompts carry their own output format.
 
 ---
 
