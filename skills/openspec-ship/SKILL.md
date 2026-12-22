@@ -59,7 +59,7 @@ Invoke the `openspec-archive-change` skill for `<change>` and follow it. Sync th
 
 For each group in order: `git add -- <files>` (exact paths, including deletions and renames), then `git commit` with the message through a heredoc. Never use `--no-verify`, and never amend an earlier commit to retry. If a pre-commit hook fails:
 - it changed files itself (formatter, linter autofix): re-stage those files and commit again;
-- otherwise stop and show its output. Fix the cause only when the fix is obvious and does not change behavior; anything else needs the user.
+- otherwise, when the fix is obvious and does not change behavior, fix the cause and commit again; if not, stop and show its output.
 
 Show `git log --oneline <default>..HEAD` when done.
 

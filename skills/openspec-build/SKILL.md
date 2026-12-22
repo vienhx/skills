@@ -23,7 +23,7 @@ The state file `.openspec-build/<change>.md` at the repo root is the source of t
 
 ## Autonomy
 
-Run every phase without stopping when the next step is clear: the specs, the recorded decisions or the code settle it, or the choice does not change behavior and has a recommended default. A behavior or logic choice with more than one reasonable answer is always asked, even when you have a recommendation. Record each choice made this way in the state file's Decisions (with its reason) and keep going.
+Run every phase without stopping when the next step is clear: the specs, the recorded decisions or the code settle it, or the choice does not change behavior and has a recommended default. Record each choice made this way in the state file's Decisions (with its reason) and keep going. A behavior or logic choice with more than one reasonable answer is always asked, even when you have a recommendation.
 
 Stop and ask only when:
 - a choice changes behavior or logic and more than one answer is reasonable, or
@@ -87,7 +87,7 @@ Guidelines: <guideline-go, ... | none>
 
 ## Phase 4: Apply (subagent)
 
-1. Spawn an `Agent` (`subagent_type: general-purpose`, `model`: the apply model, `run_in_background: true`) with the **Apply prompt** from prompts.md. Record its id as `Apply agent`.
+1. Spawn an `Agent` (`subagent_type: general-purpose`, `model`: the apply model) with the **Apply prompt** from prompts.md. Record its id as `Apply agent`.
 2. Wait for its notification, then handle its report:
    - `DONE`: show the summary, set `Phase: CODE_REVIEW`, go to Phase 5.
    - `BLOCKED`: answer each question the specs, design or Decisions settle, and record those answers. Ask the user only the rest, in one `AskUserQuestion`. Then `SendMessage` all answers to the same agent and wait again.
