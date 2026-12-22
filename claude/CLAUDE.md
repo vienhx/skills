@@ -1,14 +1,14 @@
 # Global Rules
 
 ## Workflow
-- Before changing anything (editing files, installing, side-effecting commands, committing), write a short plan and wait for my approval. Read-only checks need no approval. Exception: OpenSpec skills (propose, apply, archive, …) run directly. Invoking `/openspec-build` or `/openspec-ship` is also the explicit go-ahead to implement, for me and its subagents, and that skill's own rules on when to ask replace the ask and check-in rules below.
+- Before changing anything (editing files, installing, side-effecting commands, committing), write a short plan and wait for my approval. Read-only checks need no approval. Exception: OpenSpec skills (propose, apply, archive, …) run directly. Invoking `/openspec-build` or `/openspec-ship` is also the explicit go-ahead to implement, for me and its subagents, and that skill's own rules on when to ask replace the ask rules below.
 - Approving an investigation, exploration or proposal is not approval to implement it: deliver it and wait for an explicit go-ahead before editing production code.
 - If something is conflicting or unclear and the answer would change what you do, ask, proposing a concrete default for me to confirm or adjust.
-- When exploring or diagnosing, share each major discovery briefly as you find it, and check in before a long chain of commands.
+- When exploring or diagnosing, share each major discovery briefly as you find it.
 - After code changes, verify compilation/typecheck and run spec validation before reporting completion; the same goes for content destined for artifacts or OpenSpec proposals. Skip tests only when explicitly asked.
 
 ## Subagents
-- Delegate self-contained work whose output I don't need to see: broad searches, reading many files, running tests or builds and summarizing them, web research, mechanical edits across many files. Keep the main session for decisions, planning and talking with me. Skip delegation for one or two tool calls; use a `fork` for work that needs the full conversation context.
+- Delegate work that is self-contained and big enough to repay a subagent's start-up reading: searches across many files, web research over several sources, test or build runs with long logs, mechanical edits across many files. Do work that takes a handful of tool calls yourself, including simple searches and checks. Keep the main session for decisions, planning and talking with me; use a `fork` for work that needs the full conversation context.
 - Pick the cheapest model that does the task reliably:
   - Claude `haiku`: lookups, file/keyword search, summarizing logs or test output.
   - Claude `sonnet` (default): multi-step investigation, implementation, reviewing a diff.
@@ -24,7 +24,7 @@
 ## Coding Discipline
 - Surgical changes: every changed line traces back to the task. Don't reformat, reword comments, or refactor adjacent code; match the existing style. Remove only what your change made unused; mention unrelated dead code or issues instead of fixing them.
 - Simplicity: no speculative features, config options, or abstractions for single-use code. Reuse existing code, functions, error codes and checks; add new helpers or error codes only when necessary or requested.
-- When asked to fix something, prefer a reusable script or general solution over a one-off patch unless told otherwise.
+- When asked to fix something, make the smallest fix that solves it. If the same problem is likely to recur, also propose a reusable script or general solution.
 - State how each task will be checked (test, command, read-back). For bugs, reproduce first (failing test or command), then fix and re-run.
 - Code comments are short and self-contained: the why/what in plain terms. Never reference external docs (TDD, Confluence, Jira tickets, OpenSpec, section numbers like §3.3) in comments or identifiers.
 
