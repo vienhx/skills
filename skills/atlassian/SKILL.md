@@ -5,7 +5,7 @@ description: Typed Jira and Confluence REST client plus a read-only CLI on Deno.
 
 # Atlassian
 
-Jira (REST v3) and Confluence (REST v1) through scripts that call the API directly. Full data goes to files; stdout shows only counts and short tables.
+Jira (REST v3) and Confluence (REST v2, v1 for CQL search) through scripts that call the API directly. Full data goes to files; stdout shows only counts and short tables.
 
 `<base>` below is this skill's base directory (shown when the skill loads, usually `~/.claude/skills/atlassian`).
 
@@ -72,7 +72,7 @@ adfToText(adf: unknown): string
 textToAdf(text: string): ADF
 
 // Confluence
-getPage(id: string): Promise<ConfluencePage>                            // body.storage, version, space
+getPage(id: string): Promise<ConfluencePage>                            // body.storage, version, space; pages only, not blog posts
 searchCql(cql: string, max?: number): Promise<ConfluenceContent[]>      // max 50
 getChildren(id: string): Promise<ConfluenceContent[]>
 createPage(input: { space: string; parentId?: string; title: string; storage: string }): Promise<ConfluencePage>

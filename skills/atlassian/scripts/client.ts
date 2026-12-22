@@ -1,4 +1,4 @@
-// Typed Jira (REST v3) and Confluence (REST v1) client.
+// Typed Jira (REST v3) and Confluence (REST v2, v1 for CQL search) client.
 // Reads ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN from the environment.
 // Credentials are only used to build the auth header and are never logged or put in errors.
 
@@ -205,9 +205,23 @@ export function textToAdf(text: string): ADF {
 
 // ---------------------------------------------------------- Confluence
 
-/** Get a page with its storage-format body and version. */
-export function getPage(id: string): Promise<ConfluencePage> {
-  return request("GET", `/wiki/rest/api/content/${encodeURIComponent(id)}?expand=body.storage,version,space`);
+type PageV2 = Omit<ConfluencePage, "type" | "space"> & { spaceId: string };
+
+/** v2 pages carry only a space id; add the key and the type so callers get the same shape as search results. */
+async function toPage(page: PageV2): Promise<ConfluencePage> {
+  const space = await request<{ key: string }>("GET", `/wiki/api/v2/spaces/${encodeURIComponent(page.spaceId)}`);
+  return { ...page, type: "page", space: { key: space.key } };
+}
+
+/** Get a page with its storage-format body and version. Pages only, not blog posts. */
+export async function getPage(id: string): Promise<ConfluencePage> {
+  return toPage(await request<PageV2>("GET", `/wiki/api/v2/pages/${encodeURIComponent(id)}?body-format=storage`));
+}
+
+/** Next page of a listing: v1 links are relative to /wiki, v2 links already include it. */
+function nextPath(links?: { next?: string }): string | undefined {
+  if (!links?.next) return undefined;
+  return links.next.startsWith("/wiki/") ? links.next : `/wiki${links.next}`;
 }
 
 /** Search content with CQL, following pagination until `max` results (default 50). */
@@ -219,7 +233,7 @@ export async function searchCql(cql: string, max = 50): Promise<ConfluenceConten
   while (path && results.length < max) {
     const page: { results: ConfluenceContent[]; _links?: { next?: string } } = await request("GET", path);
     results.push(...page.results);
-    path = page._links?.next ? `/wiki${page._links.next}` : undefined;
+    path = nextPath(page._links);
   }
   return results.slice(0, max);
 }
@@ -227,39 +241,46 @@ export async function searchCql(cql: string, max = 50): Promise<ConfluenceConten
 /** List all direct child pages of a page. */
 export async function getChildren(id: string): Promise<ConfluenceContent[]> {
   const results: ConfluenceContent[] = [];
-  let path: string | undefined = `/wiki/rest/api/content/${encodeURIComponent(id)}/child/page?limit=100`;
+  let path: string | undefined = `/wiki/api/v2/pages/${encodeURIComponent(id)}/direct-children?limit=100`;
   while (path) {
     const page: { results: ConfluenceContent[]; _links?: { next?: string } } = await request("GET", path);
-    results.push(...page.results);
-    path = page._links?.next ? `/wiki${page._links.next}` : undefined;
+    results.push(...page.results.filter((r) => r.type === "page"));
+    path = nextPath(page._links);
   }
   return results;
 }
 
 /** Create a page from storage-format XHTML. Returns the new page. */
-export function createPage(input: {
+export async function createPage(input: {
   space: string;
   parentId?: string;
   title: string;
   storage: string;
 }): Promise<ConfluencePage> {
-  return request("POST", "/wiki/rest/api/content", {
-    type: "page",
+  const { results } = await request<{ results: { id: string }[] }>(
+    "GET",
+    `/wiki/api/v2/spaces?keys=${encodeURIComponent(input.space)}`,
+  );
+  if (!results.length) throw new Error(`No Confluence space with key "${input.space}"`);
+  const page = await request<PageV2>("POST", "/wiki/api/v2/pages", {
+    spaceId: results[0].id,
+    status: "current",
     title: input.title,
-    space: { key: input.space },
-    ...(input.parentId ? { ancestors: [{ id: input.parentId }] } : {}),
-    body: { storage: { value: input.storage, representation: "storage" } },
+    ...(input.parentId ? { parentId: input.parentId } : {}),
+    body: { representation: "storage", value: input.storage },
   });
+  return toPage(page);
 }
 
 /** Replace a page's body, bumping the version. Keeps the current title unless one is given. */
 export async function updatePage(id: string, storage: string, title?: string): Promise<ConfluencePage> {
   const current = await getPage(id);
-  return request("PUT", `/wiki/rest/api/content/${encodeURIComponent(id)}`, {
+  const page = await request<PageV2>("PUT", `/wiki/api/v2/pages/${encodeURIComponent(id)}`, {
     id,
-    type: current.type,
+    status: "current",
     title: title ?? current.title,
     version: { number: current.version.number + 1 },
-    body: { storage: { value: storage, representation: "storage" } },
+    body: { representation: "storage", value: storage },
   });
+  return toPage(page);
 }
