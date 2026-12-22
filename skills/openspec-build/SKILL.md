@@ -23,13 +23,13 @@ The state file `.openspec-build/<change>.md` at the repo root is the source of t
 
 ## Autonomy
 
-Run every phase without stopping when the next step is clear: the specs, the recorded decisions or the code settle it, or the choice does not change behavior and has a recommended default. A behavior or logic choice with more than one reasonable answer is always asked, even when you have a recommendation. Record each choice made this way in the state file's Decisions (with its reason) and keep going.
+Run every phase without stopping when the next step is clear: the specs, the recorded decisions or the code settle it, or the choice does not change behavior and has a recommended default. Record each choice made this way in the state file's Decisions (with its reason) and keep going. A behavior or logic choice with more than one reasonable answer is always asked, even when you have a recommendation.
 
 Stop and ask only when:
 - a choice changes behavior or logic and more than one answer is reasonable, or
 - a step failed and the way forward is not obvious.
 
-When stopping, ask everything open at that point in one `AskUserQuestion`, each question with a recommended default. Between phases, report progress in one line, without waiting.
+When stopping, ask everything open at that point in one `AskUserQuestion` (up to 4 questions per call; put any others in a further call), each question with a recommended default. Between phases, report progress in one line, without waiting.
 
 ---
 
@@ -87,7 +87,7 @@ Guidelines: <guideline-go, ... | none>
 
 ## Phase 4: Apply (subagent)
 
-1. Spawn an `Agent` (`subagent_type: general-purpose`, `model`: the apply model, `run_in_background: true`) with the **Apply prompt** from prompts.md. Record its id as `Apply agent`.
+1. Spawn an `Agent` (`subagent_type: general-purpose`, `model`: the apply model) with the **Apply prompt** from prompts.md. Record its id as `Apply agent`.
 2. Wait for its notification, then handle its report:
    - `DONE`: show the summary, set `Phase: CODE_REVIEW`, go to Phase 5.
    - `BLOCKED`: answer each question the specs, design or Decisions settle, and record those answers. Ask the user only the rest, in one `AskUserQuestion`. Then `SendMessage` all answers to the same agent and wait again.
@@ -124,10 +124,10 @@ Used by Phase 2 (`proposal`) and Phase 5 (`code`). At most 3 rounds per target.
      `<skill dir>/codex-review.sh <codex model> <effort> <prompt file> .openspec-build/<change>/<target>-review-<n>.md .openspec-build/<change>/<target>-review.session`
      Use the Codex model and effort of the target's recorded review level. Each target keeps one Codex session: round 1 starts it and saves its id in the session file, and later rounds resume it, so Codex does not read the project again. Exit 3 means the resume failed: delete the session file, rerun this round with the full Review prompt, and say so in one line. Any other non-zero exit (124 is a timeout): run this round with the Claude reviewer instead and say so in one line.
    - **Claude:** each target keeps one reviewer agent. When the state file records none for the target, spawn an `Agent` (`subagent_type: general-purpose`, `model: opus`, `effort`: the Opus effort of the target's review level) with the Review prompt and record its id as the target's reviewer. Later rounds `SendMessage` the Re-review prompt to that agent, so it does not read the project again. If it can no longer be reached (for example after a `/clear`), spawn a new one with the full Review prompt and record its id. Never reuse the agent that wrote the work. The reviewer returns findings in its report, and you write them to the findings file.
-3. **Decide:** for each finding, choose fix or skip with a one-line reason. Ask the user only about findings where both are reasonable, or where the fix changes the design or the specs' behavior; ask them all in one `AskUserQuestion`. Show the findings as one table: `# | Severity | Location | Issue | Decision and why`, and record the decisions in the Rounds table.
+3. **Decide:** for each finding, choose fix or skip with a one-line reason. Ask the user only about findings the Autonomy rule says to ask about, all in one `AskUserQuestion`. Show the findings as one table: `# | Severity | Location | Issue | Decision and why`, and record the decisions in the Rounds table.
 4. **Fix:** send the findings to fix to the fixer. When it reports `DONE`, record the round as fixed.
 5. **Next:** if the round had a `blocker` or `major` finding and fewer than 3 rounds are done, run another round. Otherwise end the loop.
 
 ## Subagent reports
 
-Every apply and fix prompt ends with the **Report format** from prompts.md: `STATUS: DONE | BLOCKED | FAILED`, a short summary of results with no raw logs, and questions when blocked. If a report ignores the format or dumps raw logs, ask the agent once for the short form. Relay to the user only what matters.
+Every apply and fix prompt ends with the **Report format** from prompts.md: `STATUS: DONE | BLOCKED | FAILED`, a short summary of results with no raw logs, and questions when blocked. Relay to the user only what matters.

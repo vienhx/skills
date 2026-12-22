@@ -30,7 +30,7 @@ The audit log `.pr-review/pr-{pr}.md` at the repo root is the source of truth fo
      - `APPLYING` → Phase 4 for each group not `DONE`/`SKIPPED`/`NO CHANGES`; for a group in `APPLYING`, first `git diff` to see which threads are already applied and only apply the rest.
      - `REPLIES` → Phase 5 for threads whose `Posted` is `no`.
    - **restart** — delete the audit log, go to Phase 1.
-6. **OpenSpec:** skip when resuming (the log header already records it) or when there is no `openspec/` folder (record `none`). Otherwise run `openspec list --json` and pick the active change whose name matches the branch, ignoring case (e.g. branch `PROJ-123` → change `proj-123-...`). If exactly one matches, confirm it with the user. If none or several match, ask: `{listed change} / main specs / none`. `main specs` edits `openspec/specs/` in place, skipping the change-and-archive flow, so only use it when the user picks it.
+6. **OpenSpec:** skip when resuming (the log header already records it) or when there is no `openspec/` folder (record `none`). Otherwise run `openspec list --json` and pick the active change whose name matches the branch, ignoring case (e.g. branch `PROJ-123` → change `proj-123-...`). If exactly one matches, use it and say so in one line; the user sees every spec edit in the Phase 3 table before anything is written. If none or several match, ask: `{listed change} / main specs / none`. `main specs` edits `openspec/specs/` in place, skipping the change-and-archive flow, so only use it when the user picks it.
 
 ---
 

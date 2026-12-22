@@ -20,7 +20,7 @@ Run every step without stopping when the next step is clear. Stop and ask only w
 - a choice changes behavior or logic and more than one answer is reasonable (for example a rebase conflict in code), or
 - a step failed and the way forward is not obvious.
 
-When stopping, ask everything open at that point in one `AskUserQuestion`, each question with a recommended default. Report progress in one line per step, without waiting.
+When stopping, ask everything open at that point in one `AskUserQuestion` (up to 4 questions per call; put any others in a further call), each question with a recommended default. Report progress in one line per step, without waiting.
 
 There is no state file. Every step first checks whether its work is already done (change archived, commits made, branch rebased, pushed, PR open) and skips it, so rerunning the skill resumes where it stopped.
 
@@ -59,7 +59,7 @@ Invoke the `openspec-archive-change` skill for `<change>` and follow it. Sync th
 
 For each group in order: `git add -- <files>` (exact paths, including deletions and renames), then `git commit` with the message through a heredoc. Never use `--no-verify`, and never amend an earlier commit to retry. If a pre-commit hook fails:
 - it changed files itself (formatter, linter autofix): re-stage those files and commit again;
-- otherwise stop and show its output. Fix the cause only when the fix is obvious and does not change behavior; anything else needs the user.
+- otherwise, when the fix is obvious and does not change behavior, fix the cause and commit again; if not, stop and show its output.
 
 Show `git log --oneline <default>..HEAD` when done.
 
