@@ -1,10 +1,10 @@
 ---
-name: pr-review-address
+name: pr-comments-address
 description: Use whenever the user wants to see, address, fix, resolve or reply to GitHub PR review comments, including short asks like "fix the PR comments" or "what did the reviewer say?". Resumable from an audit log.
 argument-hint: "[pr-number]"
 ---
 
-# PR Review Address
+# PR Comments Address
 
 Fetch the review threads the user still owes an answer on, group them by theme, assess each one, then:
 
@@ -126,7 +126,7 @@ Statuses —
 - log: `REVIEW → APPLYING → REPLIES → COMPLETE`
 - group: `PENDING → APPLYING → DONE sha={sha}`, or `SKIPPED` (every thread skipped), or `NO CHANGES` (no thread decided fix, e.g. all won't fix / questions)
 - thread decision: `PENDING → FIX | CUSTOM ({guidance}) | WONTFIX | ANSWER | SKIP`
-- thread posted: `no | yes | yes+resolved | not posted`
+- thread posted: `no | yes | not posted`
 
 ---
 
@@ -216,7 +216,6 @@ Then **wait**:
 ```
   • "1.2: {new text or instruction}" — edit replies (several per message is fine)
   • "post all" / "post 1.1,2"         — post replies
-  • "post+resolve all" / "post+resolve 1.1" — post and resolve those threads
   • "don't post"                      — keep drafts in the log only
 ```
 
@@ -227,15 +226,12 @@ gh api graphql -F threadId={id} -F body=@reply.txt -f query='
 mutation($threadId: ID!, $body: String!) {
   addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $threadId, body: $body}) { comment { url } }
 }'
-# only for post+resolve:
-gh api graphql -F threadId={id} -f query='
-mutation($threadId: ID!) { resolveReviewThread(input: {threadId: $threadId}) { thread { isResolved } } }'
 ```
 
-Write each body to a scratch file first so quotes and newlines survive. Never resolve a thread unless the user said `post+resolve` for it. Before posting replies that cite a commit, check `git status -sb`; if the branch is ahead of its remote, warn that the sha isn't pushed yet and ask `push first / post anyway` — do not push without that answer.
+Write each body to a scratch file first so quotes and newlines survive. Never resolve a thread, even when asked to "resolve the comments": that means fix and reply, and resolving is left to the reviewer. Before posting replies that cite a commit, check `git status -sb`; if the branch is ahead of its remote, warn that the sha isn't pushed yet and ask `push first / post anyway` — do not push without that answer.
 
 ---
 
 ## Phase 6: Summary
 
-Set audit log `Status: COMPLETE`. Output: commits (sha + message), spec artifacts updated (and whether they were committed or only saved), specs flagged by answers, threads won't fix / skipped, replies posted (and resolved) vs. still drafts, the awaiting-reviewer count, and the audit log path. Do not push unless the user asks.
+Set audit log `Status: COMPLETE`. Output: commits (sha + message), spec artifacts updated (and whether they were committed or only saved), specs flagged by answers, threads won't fix / skipped, replies posted vs. still drafts, the awaiting-reviewer count, and the audit log path. Do not push unless the user asks.
