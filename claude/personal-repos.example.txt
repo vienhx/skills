@@ -1,0 +1,3 @@
+# Personal repos on this machine: sync.sh work gives each a CLAUDE.local.md with the personal commit rules.
+# Copy this file to personal-repos.txt (gitignored) and list one repo path per line; ~ is expanded.
+# ~/path/to/<repo-name>
