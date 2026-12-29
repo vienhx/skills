@@ -16,6 +16,13 @@
   - Codex (`codex exec -m <model> -s read-only -o <file> "<prompt>" < /dev/null`; the redirect stops it hanging on an open stdin): a second opinion from a different model (review, alternative diagnosis), or heavy work to keep off the Claude budget. `gpt-6-luna` for easy tasks, `gpt-6.2-sol` for everyday coding, `gpt-6.2-astra` for complex work. `-s workspace-write` only for edits I've approved.
 - Every subagent prompt, Claude or Codex, states the goal, relevant paths, the rules that apply, and asks for a concise result. Subagents follow the same rules: no side-effecting changes before I've approved the plan.
 
+## Token Use
+- Locate first (LSP symbols/references, `grep -n`, `git diff --stat`), then read only the range needed. Read a whole file only when it is short or all of it matters. Skip lockfiles, build output, vendored and generated files unless the task is about them.
+- Batch independent reads and searches in one turn: every extra turn resends the whole context.
+- Don't re-read content already in context unless it may have changed; after an edit, check the diff, not the file.
+- Filter at the source: `jq` for the fields needed, `git diff -- <path>`, `git log --oneline -n <N>`, quiet or single-test flags.
+- For commands that may print over ~200 lines (tests, builds, logs, diffs), save the output to a scratch file and show only the summary, failures or matching lines. Redirect rather than pipe to `tail`/`grep`, so the exit code is kept.
+
 ## Scripts over MCP
 - To move bulk content between a service and local files (syncing a doc, exporting rows, reading many tickets), prefer a script calling the service's API over MCP calls, so the payload never passes through context. Look for an existing script first (e.g. the repo's `tools/`). Use MCP for small interactive reads/writes or when no API credentials are set up. If a recurring MCP workflow is costly in tokens, propose a script.
 - Scripts print summaries or diffs, never full payloads; credentials come from env/.env and are never printed.
