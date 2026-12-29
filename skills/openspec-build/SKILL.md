@@ -17,7 +17,7 @@ Explore and propose run in the main session, because explore has already loaded 
 
 Invoking this skill is the user's approval for every phase. Do not ask for a plan inside a phase. Never commit, push, or archive. The user does that after Finish.
 
-The state file `.openspec-build/<change>.md` at the repo root is the source of truth for resume. Review prompts and findings live next to it in `.openspec-build/<change>/`. Prompt templates are in [prompts.md](prompts.md), and the Codex runner is [codex-review.sh](codex-review.sh), both next to this file.
+The state file `.openspec-build/<change>.md` at the repo root is the source of truth for resume. Review prompts and findings live next to it in `.openspec-build/<change>/`. Prompt templates are in [prompts.md](prompts.md), the Codex runner is [codex-review.sh](codex-review.sh), and the reading rules every reviewer gets are in [review-rules.md](review-rules.md), all next to this file.
 
 **Guidelines:** language conventions live in skills named `guideline-<lang>` (for example `guideline-go`), installed at `~/.claude/skills/guideline-<lang>/SKILL.md`. They only load rules into context. The change's guidelines are the installed `guideline-<lang>` skills for the languages it touches, recorded in the state file. Whoever writes the change works with them loaded: the main session for propose and proposal fixes (invoke them again after a `/clear`), and the apply agent through its prompt. Reviews do not check conventions.
 
@@ -88,6 +88,11 @@ Guidelines: <guideline-go, ... | none>
 ## Phase 4: Apply (subagent)
 
 1. Spawn an `Agent` (`subagent_type: general-purpose`, `model`: the apply model) with the **Apply prompt** from prompts.md. Record its id as `Apply agent`.
+   Then print this reminder with the real change name, and do not wait for a reply. The main session is idle while apply runs, and the state file and artifacts hold what the later phases need:
+   ```
+   Optional, saves tokens: compact now while apply runs.
+   /compact openspec-build <change>: keep the current phase, the state file path, agent ids, user decisions, open questions and the next step (wait for the apply report, then code review). Drop exploration output, file contents, proposal drafts and resolved review findings. After compacting, re-read the state file before going on.
+   ```
 2. Wait for its notification, then handle its report:
    - `DONE`: show the summary, set `Phase: CODE_REVIEW`, go to Phase 5.
    - `BLOCKED`: answer each question the specs, design or Decisions settle, and record those answers. Ask the user only the rest, in one `AskUserQuestion`. Then `SendMessage` all answers to the same agent and wait again.
@@ -118,7 +123,7 @@ Each target gets one level, kept for all its rounds. It sets the Codex model and
 
 Used by Phase 2 (`proposal`) and Phase 5 (`code`). At most 3 rounds per target.
 
-1. **Prompt:** write the round's prompt to `.openspec-build/<change>/<target>-review-<n>.prompt.md` and include the **Review reading rules** block from prompts.md. Round 1, and any round with no reviewer to resume, uses the **Review prompt**. From round 2 it includes the previous round's findings file and decisions. A round 2+ that resumes the target's reviewer (Codex session or Claude agent) uses the shorter **Re-review prompt** with the changed paths.
+1. **Prompt:** write the round's prompt to `.openspec-build/<change>/<target>-review-<n>.prompt.md`, using the templates in prompts.md. Round 1, and any round with no reviewer to resume, uses the **Review prompt**. From round 2 it includes the previous round's findings file and decisions. A round 2+ that resumes the target's reviewer (Codex session or Claude agent) uses the shorter **Re-review prompt** with the changed paths.
 2. **Run the reviewer:**
    - **Codex:** one background Bash call per review, never several behind `&` in one command:
      `<skill dir>/codex-review.sh <codex model> <effort> <prompt file> .openspec-build/<change>/<target>-review-<n>.md .openspec-build/<change>/<target>-review.session`

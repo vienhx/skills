@@ -28,7 +28,7 @@ My global Claude Code rules, kept here and written to `~/.claude/CLAUDE.md` on e
 
 - `claude/CLAUDE.md`: shared rules.
 - `claude/commits-work.md` / `claude/commits-personal.md`: commit and PR title rules per machine.
-- `claude/personal-repos.txt`: personal repos on the work machine, which get the personal commit and PR rules in a `CLAUDE.local.md` (kept out of git through `.git/info/exclude`).
+- `claude/personal-repos.txt`: personal repos on the work machine (gitignored; copy it from `claude/personal-repos.example.txt`), which get the personal commit and PR rules in a `CLAUDE.local.md` (kept out of git through `.git/info/exclude`).
 
 Clone this repo to `~/Projects/skills` on each machine, then after every pull:
 

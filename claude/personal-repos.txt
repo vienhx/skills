@@ -1,2 +1,0 @@
-# Personal repos on this machine: sync.sh work gives each a CLAUDE.local.md with the personal commit rules.
-~/Projects/skills

@@ -44,6 +44,11 @@ write "$HOME/.claude/CLAUDE.md" "$dir/CLAUDE.md" "$dir/commits-$profile.md"
 
 [ "$profile" = work ] || exit 0
 
+if [ ! -f "$dir/personal-repos.txt" ]; then
+  echo "skipped    personal repos (copy personal-repos.example.txt to personal-repos.txt to list them)"
+  exit 0
+fi
+
 while IFS= read -r line; do
   case "$line" in ''|'#'*) continue ;; esac
   repo="${line/#\~/$HOME}"
