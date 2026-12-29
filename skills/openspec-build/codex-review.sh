@@ -4,6 +4,7 @@
 # `codex exec` wait forever on "Reading additional input from stdin...".
 # With a session file, the first run saves the Codex session id there and later runs
 # resume that session, so Codex keeps what it already read instead of reading it again.
+# A new session also gets review-rules.md (next to this script) appended to the prompt; a resumed one already has it.
 # The effort (low | medium | high) is passed explicitly so the global Codex config does not decide it.
 # Usage: codex-review.sh <model> <effort> <prompt-file> <out-file> [session-file] [timeout, default 30m]
 # Exit 124 means Codex hit the timeout; exit 3 means resuming the saved session failed.
@@ -20,6 +21,7 @@ prompt_file="$3"
 out_file="$4"
 session_file="${5:-}"
 limit="${6:-30m}"
+rules_file="$(cd "$(dirname "$0")" && pwd)/review-rules.md"
 effort_opt="model_reasoning_effort=\"$effort\""
 
 if [ ! -f "$prompt_file" ]; then
@@ -27,8 +29,16 @@ if [ ! -f "$prompt_file" ]; then
   exit 2
 fi
 
+if [ ! -f "$rules_file" ]; then
+  echo "review rules not found: $rules_file" >&2
+  exit 2
+fi
+
+# The prompt for a new session: the prompt file, then the reading rules.
+full_prompt() { cat "$prompt_file"; echo; cat "$rules_file"; }
+
 if [ -z "$session_file" ]; then
-  timeout "$limit" codex exec -m "$model" -c "$effort_opt" -s read-only -o "$out_file" - < "$prompt_file"
+  timeout "$limit" codex exec -m "$model" -c "$effort_opt" -s read-only -o "$out_file" - < <(full_prompt)
   exit 0
 fi
 
@@ -52,7 +62,7 @@ fi
 # New session: --json prints events on stdout; keep only the session id.
 events="$(mktemp)"
 trap 'rm -f "$events"' EXIT
-timeout "$limit" codex exec --json -m "$model" -c "$effort_opt" -s read-only -o "$out_file" - < "$prompt_file" > "$events"
+timeout "$limit" codex exec --json -m "$model" -c "$effort_opt" -s read-only -o "$out_file" - < <(full_prompt) > "$events"
 session_id="$(grep -m1 '"thread.started"' "$events" | sed -n 's/.*"thread_id":"\([^"]*\)".*/\1/p')"
 if [ -n "$session_id" ]; then
   printf '%s\n' "$session_id" > "$session_file"

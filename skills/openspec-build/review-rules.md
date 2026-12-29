@@ -1,0 +1,7 @@
+Reading rules for this review:
+
+- Read AGENTS.md and CLAUDE.md from the repository root, applicable ancestor directories, and relevant descendant directories for project context, and follow their mandatory references; do not report convention issues. Resolve symlinks and read each applicable file once unless it changes. Discover instructions along reviewed paths as scope expands.
+- For code, inventory changes with git status --short, git diff HEAD --stat, and git diff HEAD --name-only. Read scoped hunks, using staged and unstaged diffs separately when needed to see changes that the combined diff hides. Inspect new untracked files separately and include both paths of renames and the previous contents of deletions where relevant.
+- Inventory proposal artifacts and scan their headings before selecting body sections. Cover every requirement, scenario, and task, and read enough associated proposal and design text to check their consistency.
+- Use available LSP tools to find symbols, definitions, and references, or use rg -n and rg -l when LSP is unavailable. Reuse unchanged source already in context. Read bounded source ranges and expand to relevant invariants and callers when needed to verify behavior. If output is truncated, use smaller batches and retrieve omitted ranges directly.
+- When delegating, assign distinct paths or questions with only the context and applicable rules needed. Keep the coordinator responsible for cross-component contracts and verifying findings; request concise findings with evidence rather than another full review.
